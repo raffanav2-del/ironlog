@@ -51,19 +51,37 @@ Poi apri http://localhost:8765 (meglio con gli strumenti sviluppatore in modalit
 
 ## Installarla sul telefono Android
 
-L'app è pubblicata con **GitHub Pages** (HTTPS) dal repository https://github.com/raffanav2-del/ironlog:
+L'app è pubblicata con **GitHub Pages** (HTTPS) dal repository https://github.com/raffanav2-del/ironlog.
 
-1. Apri **https://raffanav2-del.github.io/ironlog/** con **Chrome su Android** → menu ⋮ → **Installa app** (o "Aggiungi a schermata Home").
-3. Da quel momento IronLog si apre come un'app e funziona **anche senza connessione**.
+Due modi, equivalenti (stessi dati, stessa app):
 
-**Vuoi un file .apk?** Apri https://www.pwabuilder.com, inserisci l'indirizzo HTTPS dell'app → *Package for stores* → **Android**.
-Scarichi un pacchetto con l'`.apk` firmato da installare sul telefono (abilita "Installa app sconosciute").
+- **APK**: scarica `IronLog.apk` dall'ultima [Release](https://github.com/raffanav2-del/ironlog/releases/latest)
+  (o da `APK/IronLog.apk` su Google Drive), aprilo sul telefono e consenti "Installa app sconosciute".
+- **Da Chrome**: apri **https://raffanav2-del.github.io/ironlog/** → menu ⋮ → **Installa app**.
+
+Da quel momento IronLog si apre come un'app e funziona **anche senza connessione**.
+
+L'APK è una *Trusted Web Activity* (cartella `android/`): un guscio Android che apre il sito pubblicato dentro Chrome,
+a schermo intero. Per questo le modifiche all'app arrivano da sole e l'APK va reinstallato solo quando cambia il guscio.
 
 > I dati restano sul dispositivo: l'hosting serve solo a scaricare i file dell'app. Nulla viene inviato al server.
 
-**Aggiornare l'app**: modifica i file, poi `git commit` e `git push` su `main`. La GitHub Action
-(`.github/workflows/pages.yml`) ripubblica il sito e cambia da sola `VERSION` in `sw.js` con l'hash del commit,
-così il telefono scarica la nuova versione alla successiva apertura (visibile alla riapertura dopo).
+## Aggiornamenti e versioni
+
+- **Ogni modifica**: `git commit` e `git push` su `main`. La GitHub Action `pages.yml` ripubblica il sito e cambia da sola
+  `VERSION` in `sw.js`, così il telefono scarica la nuova versione alla successiva apertura (visibile alla riapertura dopo).
+- **Versione numerata** (come l'app Finanza): dopo il commit, dalla cartella del progetto
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\rilascia.ps1 -Versione 1.1 -Novita "Cosa cambia in questa versione"
+  ```
+
+  Lo script crea il tag `v1.1` e lo invia a GitHub. La GitHub Action `android.yml` compila e firma l'APK, crea la Release
+  **IronLog 1.1** con `IronLog.apk` e le novità, ripubblica il sito; infine lo script copia l'APK in `APK/IronLog.apk` su Drive.
+- Il numero di versione dell'APK viene dal tag (`versionCode` = major×10000 + minor×100 + patch).
+  Nell'app: **⚙️ → Novità e versioni** mostra la versione in uso, le note di ogni Release e il link all'APK.
+- La chiave di firma è in `firma-android/` (solo su Drive, esclusa dal repository) e nei segreti GitHub
+  `ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD`. **Non perderla**: senza, il telefono non accetta gli aggiornamenti dell'APK.
 
 ## Le 4 aree
 

@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # servono i tag per il numero di versione
 
       - name: Prepara il sito
         run: |
@@ -46,6 +48,10 @@ jobs:
           # Nuova versione della cache offline a ogni pubblicazione: i telefoni scaricano l'aggiornamento da soli
           sed -i "s/const VERSION = 'ironlog-[^']*'/const VERSION = 'ironlog-${GITHUB_SHA::8}'/" _site/sw.js
           grep "const VERSION" _site/sw.js
+          # Numero di versione mostrato in Impostazioni → Novità e versioni: ultimo tag vX.Y + commit
+          TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo 'v0.0')
+          sed -i "s/const APP_VERSION = '[^']*'/const APP_VERSION = '${TAG} · ${GITHUB_SHA::7}'/" _site/js/app.js
+          grep "const APP_VERSION" _site/js/app.js
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,6 +1,10 @@
 /* Router, header, cambio profilo, backup, installazione */
 'use strict';
 
+/* Sostituita dalla GitHub Action di pubblicazione con "<ultimo tag> · <commit>" (es. "v1.0 · 352ca12") */
+const APP_VERSION = 'dev';
+const RELEASES_API = 'https://api.github.com/repos/raffanav2-del/ironlog/releases?per_page=10';
+
 const App = (() => {
   const TITLES = { home: 'IronLog', workout: 'Allenamento', nutrition: 'Nutrizione', progress: 'Progressi', profile: 'Profilo' };
   let route = { tab: 'home', screen: '', id: '' };
@@ -108,6 +112,7 @@ const App = (() => {
       <h4 style="margin-top:18px">App</h4>
       <div class="list">
         <button class="list-item ${installEvt ? '' : 'hidden'}" data-act="install"><span class="grow"><b>Installa l’app</b><br><span class="muted small">Aggiungi IronLog alla schermata Home</span></span><span class="chev">›</span></button>
+        <button class="list-item" data-act="news"><span class="grow"><b>Novità e versioni</b><br><span class="muted small">Versione ${U.esc(APP_VERSION)} · APK da scaricare</span></span><span class="chev">›</span></button>
         <button class="list-item" data-act="reset"><span class="grow"><b style="color:var(--danger)">Cancella tutti i dati</b><br><span class="muted small">Elimina profili e storico da questo dispositivo</span></span></button>
       </div>
       <p class="tiny muted center" style="margin-top:14px">IronLog · dati salvati in locale · <span id="storageInfo"></span></p>`,
@@ -154,6 +159,7 @@ const App = (() => {
       } catch (e) { U.toast(e.message, 3500); }
     });
     act('install', async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; s.close(); } });
+    act('news', () => { s.close(); openNews(); });
     act('reset', async () => {
       if (!(await U.confirmDialog('Tutti i profili, le schede, lo storico e i piani verranno eliminati da questo dispositivo. L’operazione non si può annullare. Esporta prima un backup!', { ok: 'Elimina tutto', danger: true }))) return;
       if (!(await U.confirmDialog('Confermi davvero? Non sarà possibile recuperare i dati.', { ok: 'Sì, elimina', danger: true }))) return;
@@ -161,6 +167,32 @@ const App = (() => {
       s.close();
       go('home');
     });
+  }
+
+  /* ---------- Novità: le Release GitHub (tag vX.Y) con note e APK ---------- */
+  function openNews() {
+    const s = U.openSheet({
+      title: 'Novità e versioni',
+      html: `<p class="small muted">Versione in uso: <b>${U.esc(APP_VERSION)}</b>. L’app si aggiorna da sola alla riapertura; l’APK va reinstallato solo se lo indica la nota della versione.</p>
+        <div id="relList" class="gap-s" style="margin-top:10px"><p class="small muted">Caricamento…</p></div>`,
+    });
+    const box = U.$('#relList', s.el);
+    fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((list) => {
+        const rels = list.filter((r) => !r.draft);
+        if (!rels.length) { box.innerHTML = '<p class="small muted">Nessuna versione pubblicata.</p>'; return; }
+        box.innerHTML = rels.map((r, i) => {
+          const apk = (r.assets || []).find((a) => a.name.endsWith('.apk'));
+          return `<div class="card tight">
+            <div class="row"><b class="grow">${U.esc(r.name || r.tag_name)}</b>${i === 0 ? '<span class="badge accent">Ultima</span>' : ''}</div>
+            <div class="tiny muted">${U.esc(r.tag_name)} · ${U.fmtDate(r.published_at, { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+            ${r.body ? `<p class="small" style="margin-top:6px">${U.esc(r.body.trim()).replace(/\r?\n/g, '<br>')}</p>` : ''}
+            ${apk ? `<a class="btn sm" style="margin-top:8px" href="${U.esc(apk.browser_download_url)}">⬇️ Scarica APK (${U.fmt(apk.size / 1024 / 1024, 1)} MB)</a>` : ''}
+          </div>`;
+        }).join('');
+      })
+      .catch(() => { box.innerHTML = '<p class="small muted">Novità non raggiungibili: serve la connessione.</p>'; });
   }
 
   async function init() {

@@ -1,22 +1,39 @@
 # Compila l'APK Android (Trusted Web Activity che apre https://raffanav2-del.github.io/ironlog/).
-# Parte a ogni modifica della cartella android/ o a mano da Actions → "Compila APK Android" → Run workflow.
-# L'APK firmato si scarica dagli artifact dell'esecuzione (IronLog-apk).
+#
+# Versioning (come l'app Finanza): un tag vX.Y (es. v1.0, v1.1, v1.2.1) crea la Release "IronLog X.Y"
+# con IronLog.apk allegato e il messaggio del tag come novità; poi ripubblica il sito con il nuovo numero.
+# Per rilasciare usa ./rilascia.ps1 dalla cartella del progetto.
+#
+# Un push che modifica android/ compila solo una prova (artifact IronLog-apk, versione 0.0-dev).
 name: Compila APK Android
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Versione
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=0.0-dev" >> "$GITHUB_OUTPUT"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -39,14 +56,16 @@ jobs:
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.p12
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
         run: gradle --no-daemon assembleRelease
 
       - name: Rinomina e verifica la firma
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/IronLog.apk
-          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/IronLog.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs out/IronLog.apk
+          "$BT/aapt2" dump badging out/IronLog.apk | head -1
           rm -f "$RUNNER_TEMP/release.p12"
 
       - uses: actions/upload-artifact@v4
@@ -54,3 +73,21 @@ jobs:
           name: IronLog-apk
           path: out/IronLog.apk
           retention-days: 90
+
+      - name: Crea la Release
+        if: steps.ver.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.name }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP/,$d' > notes.md
+          test -s notes.md || echo "IronLog $VERSION" > notes.md
+          cat notes.md
+          gh release create "$GITHUB_REF_NAME" out/IronLog.apk --title "IronLog $VERSION" --notes-file notes.md --verify-tag
+
+      - name: Ripubblica il sito con il nuovo numero di versione
+        if: steps.ver.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
