@@ -1,0 +1,102 @@
+[
+  {
+    "type": "ironlog.workout",
+    "version": 1,
+    "name": "Seconda scheda",
+    "notes": "Trascritta dagli screenshot dell'app della palestra (dicembre 2026). 3 giorni.",
+    "days": [
+      {
+        "name": "Giorno 1",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Belt squat", "sets": 3, "reps": "12", "rest": 60, "notes": "Quadricipiti" },
+          { "name": "Leg extension monopodalica", "sets": 4, "reps": "8 per gamba", "rest": 90, "notes": "Quadricipiti" },
+          { "name": "Trazioni alla high-pull a carico libero", "sets": 4, "reps": "8", "rest": 90, "notes": "Dorsali, bicipiti" },
+          { "name": "Rematore alla dorsy-bench a carico libero", "sets": 3, "reps": "10", "rest": 60, "notes": "Dorsali, spalle" },
+          { "name": "Croci in piedi ai cavi bassi", "sets": 4, "reps": "10", "rest": 90, "notes": "Pettorali, spalle" },
+          { "name": "Alzate laterali in piedi", "sets": 4, "reps": "12", "rest": 60, "notes": "Spalle, trapezi" },
+          { "name": "Curl in piedi al cavo basso", "sets": 4, "reps": "10", "rest": 60, "notes": "Bicipiti, avambracci" },
+          { "name": "Crunch al cavo alto", "sets": 4, "reps": "15", "rest": 30, "notes": "Addominali" }
+        ]
+      },
+      {
+        "name": "Giorno 2",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Distensioni alla shoulder press a carico libero", "sets": 4, "reps": "8", "rest": 90, "notes": "Spalle, trapezi" },
+          { "name": "Rematore tripod", "sets": 4, "reps": "10", "rest": 90, "notes": "Dorsali · manubrio, appoggio su panca" },
+          { "name": "Lat machine triangolo", "sets": 3, "reps": "12", "rest": 60, "notes": "Dorsali" },
+          { "name": "Estensioni al cavo basso", "sets": 4, "reps": "10", "rest": 60, "notes": "Tricipiti" },
+          { "name": "Leg curl seduto", "sets": 4, "reps": "8", "rest": 90, "notes": "Femorali" },
+          { "name": "Leg curl", "sets": 3, "reps": "10", "rest": 60, "notes": "Femorali" },
+          { "name": "Calf alla pressa orizzontale", "sets": 3, "reps": "15", "rest": 45, "notes": "Polpacci" },
+          { "name": "Plank", "sets": 4, "reps": "max", "rest": 30, "notes": "Addominali · tenuta massima" }
+        ]
+      },
+      {
+        "name": "Giorno 3",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Hack squat", "sets": 4, "reps": "8", "rest": 90, "notes": "Quadricipiti, glutei" },
+          { "name": "Squat bulgaro panca 2 manubri", "sets": 4, "reps": "12", "rest": 60, "notes": "Quadricipiti, glutei" },
+          { "name": "Peck deck machine", "sets": 4, "reps": "10", "rest": 90, "notes": "Pettorali, spalle" },
+          { "name": "Distensioni panca inclinata 2 manubri", "sets": 3, "reps": "10", "rest": 60, "notes": "Pettorali, tricipiti" },
+          { "name": "Alzate laterali alla deltoid machine", "sets": 3, "reps": "8", "rest": 60, "notes": "Spalle, trapezi" },
+          { "name": "Hyperextension", "sets": 4, "reps": "10", "rest": 60, "notes": "Dorsali" },
+          { "name": "Calf alla pressa orizzontale", "sets": 4, "reps": "15", "rest": 45, "notes": "Polpacci" },
+          { "name": "Crunch a terra", "sets": 4, "reps": "max", "rest": 30, "notes": "Addominali" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "ironlog.workout",
+    "version": 1,
+    "name": "Prima scheda",
+    "notes": "Trascritta dagli screenshot dell'app della palestra (settembre 2026). 3 giorni.",
+    "days": [
+      {
+        "name": "Giorno 1",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Leg extension", "sets": 3, "reps": "12", "rest": 60, "notes": "Quadricipiti" },
+          { "name": "Leg press orizzontale", "sets": 4, "reps": "8", "rest": 90, "notes": "Quadricipiti, femorali" },
+          { "name": "Lat machine avanti", "sets": 4, "reps": "8", "rest": 90, "notes": "Dorsali, bicipiti" },
+          { "name": "Pulley basso triangolo", "sets": 3, "reps": "10", "rest": 60, "notes": "Dorsali, trapezi" },
+          { "name": "Distensioni panca inclinata 2 manubri", "sets": 4, "reps": "10", "rest": 90, "notes": "Pettorali, tricipiti" },
+          { "name": "Alzate laterali in piedi", "sets": 4, "reps": "12", "rest": 60, "notes": "Spalle, trapezi" },
+          { "name": "Curl alternato in piedi 2 manubri", "sets": 4, "reps": "10", "rest": 60, "notes": "Bicipiti, avambracci" },
+          { "name": "Plank", "sets": 4, "reps": "max", "rest": 30, "notes": "Addominali · tenuta massima" }
+        ]
+      },
+      {
+        "name": "Giorno 2",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Shoulder press", "sets": 4, "reps": "8", "rest": 90, "notes": "Spalle, tricipiti" },
+          { "name": "Rematore alla dorsy-bench a carico libero", "sets": 4, "reps": "10", "rest": 90, "notes": "Dorsali, spalle" },
+          { "name": "Pull down machine", "sets": 3, "reps": "12", "rest": 60, "notes": "Dorsali" },
+          { "name": "French press panca piana 2 manubri", "sets": 4, "reps": "10", "rest": 60, "notes": "Tricipiti" },
+          { "name": "Leg curl seduto", "sets": 4, "reps": "8", "rest": 90, "notes": "Femorali" },
+          { "name": "Leg curl", "sets": 3, "reps": "10", "rest": 60, "notes": "Femorali" },
+          { "name": "Calf machine seduto", "sets": 3, "reps": "15", "rest": 45, "notes": "Polpacci" },
+          { "name": "Crunch a terra", "sets": 4, "reps": "max", "rest": 30, "notes": "Addominali" }
+        ]
+      },
+      {
+        "name": "Giorno 3",
+        "exercises": [
+          { "name": "Camminata", "sets": 1, "reps": "10 min", "rest": 0, "notes": "Cardio · riscaldamento" },
+          { "name": "Pressa 45°", "sets": 4, "reps": "8", "rest": 90, "notes": "Quadricipiti" },
+          { "name": "Leg extension monopodalica", "sets": 4, "reps": "12", "rest": 60, "notes": "Quadricipiti" },
+          { "name": "Distensioni alla chest-press a carico libero", "sets": 4, "reps": "10", "rest": 90, "notes": "Pettorali, tricipiti" },
+          { "name": "Peck deck machine", "sets": 3, "reps": "10", "rest": 60, "notes": "Pettorali, spalle" },
+          { "name": "Alzate laterali alla deltoid machine", "sets": 3, "reps": "8", "rest": 60, "notes": "Spalle, trapezi" },
+          { "name": "Hyperextension", "sets": 4, "reps": "10", "rest": 60, "notes": "Dorsali" },
+          { "name": "Calf alla pressa orizzontale", "sets": 4, "reps": "15", "rest": 45, "notes": "Polpacci" },
+          { "name": "Leg raise alternato a terra gambe tese", "sets": 4, "reps": "max", "rest": 30, "notes": "Addominali" }
+        ]
+      }
+    ]
+  }
+]

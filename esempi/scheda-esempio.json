@@ -1,0 +1,28 @@
+{
+  "type": "ironlog.workout",
+  "version": 1,
+  "name": "Scheda Ipertrofia A/B",
+  "notes": "8 settimane, deload alla 5ª",
+  "days": [
+    {
+      "name": "Giorno A - Petto e Tricipiti",
+      "exercises": [
+        { "name": "Panca piana bilanciere", "sets": 4, "reps": "8-10", "rest": 90, "weight": 60, "tempo": "3-0-1", "notes": "fermo al petto" },
+        { "name": "Panca inclinata manubri", "sets": 3, "reps": "10", "rest": 90 },
+        { "name": "Croci ai cavi", "sets": 3, "reps": "12", "rest": 60, "superset": "A" },
+        { "name": "Push down corda", "sets": 3, "reps": "12", "rest": 60, "superset": "A" },
+        { "name": "French press", "sets": 3, "reps": "10", "rest": 75, "rpe": "RIR 1" }
+      ]
+    },
+    {
+      "name": "Giorno B - Schiena e Bicipiti",
+      "exercises": [
+        { "name": "Trazioni alla sbarra", "sets": 4, "reps": "AMRAP", "rest": 120 },
+        { "name": "Rematore bilanciere", "sets": 4, "reps": "8", "rest": 90, "weight": 50 },
+        { "name": "Lat machine presa stretta", "sets": 3, "reps": "10-12", "rest": 75 },
+        { "name": "Curl bilanciere", "sets": 3, "reps": "10", "rest": 60 },
+        { "name": "Plank", "sets": 3, "reps": "45s", "rest": 45 }
+      ]
+    }
+  ]
+}
