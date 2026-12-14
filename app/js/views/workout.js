@@ -178,6 +178,7 @@ Views.workout = (() => {
         <button class="btn" data-act="create">Crea a mano</button>
       </div>
       <button class="btn ghost block sm" style="margin-top:8px" data-act="prompt">📸 Come importare dagli screenshot</button>
+      <button class="btn block" style="margin-top:8px" data-act="library">📖 Libreria esercizi e alternative</button>
 
       <div class="section-title"><h3>Storico allenamenti</h3><button class="btn xs ghost" data-act="exercises">Esercizi →</button></div>
       ${sessions.length ? `<div class="list">${sessions.slice(0, 15).map((s) => {
@@ -195,6 +196,7 @@ Views.workout = (() => {
     on('[data-preview]', (b) => { const [w, d] = b.dataset.preview.split('|'); openDayPreview(w, d); });
     on('[data-activate]', (b) => { P.activeWorkoutId = b.dataset.activate; Store.save(); renderList(el); });
     on('[data-act="import"]', () => openImport());
+    on('[data-act="library"]', () => openLibrary());
     on('[data-act="create"]', async () => {
       const name = await U.promptDialog('Nuova scheda', { placeholder: 'Es. Scheda Ipertrofia A/B', ok: 'Crea' });
       if (name === null) return;
@@ -304,7 +306,7 @@ Views.workout = (() => {
           <div class="row" style="margin-left:8px"><button class="icon-btn" data-dmove="${di}|-1" aria-label="Sposta su">↑</button><button class="icon-btn" data-dmove="${di}|1" aria-label="Sposta giù">↓</button><button class="icon-btn" data-ddel="${di}" aria-label="Elimina giorno" style="color:var(--danger)">✕</button></div></div>
         ${d.exercises.map((e, ei) => `
           <div class="ex-edit">
-            <div class="row"><input class="input grow" data-ex="${di}|${ei}|name" value="${U.esc(e.name)}" placeholder="Esercizio">
+            <div class="row"><input class="input grow" data-ex="${di}|${ei}|name" list="exNames" value="${U.esc(e.name)}" placeholder="Esercizio">
               <button class="icon-btn" data-emove="${di}|${ei}|-1" aria-label="Su">↑</button><button class="icon-btn" data-emove="${di}|${ei}|1" aria-label="Giù">↓</button><button class="icon-btn" data-edel="${di}|${ei}" style="color:var(--danger)" aria-label="Elimina">✕</button></div>
             <div class="grid-3" style="margin-top:8px;grid-template-columns:repeat(4,1fr)">
               <div class="field"><label>Serie</label><input class="input" type="number" inputmode="numeric" data-ex="${di}|${ei}|sets" value="${e.sets}"></div>
@@ -323,6 +325,7 @@ Views.workout = (() => {
       `).join('')}
       <button class="btn block" style="margin-top:18px" data-act="addday">+ Aggiungi giorno</button>
       <button class="btn danger block" style="margin-top:10px" data-act="delete">Elimina scheda</button>
+      <datalist id="exNames">${Guide.names().map((n) => `<option value="${U.esc(n)}">`).join('')}</datalist>
     `;
 
     U.$$('[data-w]', el).forEach((i) => i.addEventListener('input', () => { w[i.dataset.w] = i.value; save(); }));
@@ -501,12 +504,9 @@ Views.workout = (() => {
       } else if (t.hasAttribute('data-hist')) {
         openExerciseHistory(ex.name);
       } else if (t.hasAttribute('data-photo')) {
-        openPhoto(ex.name, ex.target);
+        openPhoto(ex.name, ex.target, { ei });
       } else if (t.dataset.act === 'addex') {
-        const name = await U.promptDialog('Aggiungi esercizio', { placeholder: 'Nome esercizio', ok: 'Aggiungi' });
-        if (!name) return;
-        ls.exercises.push({ id: U.uid(), name, target: Calc.normExercise({ name, sets: 3, reps: '10', rest: Store.db.settings.restDefault }), sets: [0, 1, 2].map(() => ({ w: null, r: null, done: false })) });
-        Store.save(); rerender();
+        openLibrary({ addLive: true });
       } else if (t.dataset.act === 'discard') {
         if (!(await U.confirmDialog('Annullare l’allenamento in corso? Le serie inserite non verranno salvate.', { ok: 'Annulla allenamento', danger: true }))) return;
         P.liveSession = null; Timer.stop(); Store.save(); keepAwake(false); App.go('workout', '', '', { replace: true });
@@ -596,17 +596,75 @@ Views.workout = (() => {
     if (!t) return '';
     return [t.sets ? `${t.sets} × ${U.esc(t.reps || '?')}` : '', t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
   }
-  function openPhoto(name, t) {
+  /* opts.ei: indice dell'esercizio nell'allenamento in corso (le sue alternative possono sostituirlo)
+     opts.replaceEi / opts.addLive: azioni per un esercizio aperto come alternativa o dalla libreria */
+  function openPhoto(name, t, opts = {}) {
     const meta = targetMeta(t);
+    const ls = Store.P().liveSession;
+    const ms = Guide.muscles(name, t && t.notes);
+    const alts = Guide.alternatives(name, t && t.notes);
+    const inPlan = plannedNames();
+    const repl = ls && opts.replaceEi != null ? ls.exercises[opts.replaceEi] : null;
     const s = U.openSheet({
       title: name,
       html: (photoHTML(name) || `<p class="small muted">🖼️ Nessuna foto per questo esercizio (⚙️ → Foto esercizi per importarle).</p>`)
         + (meta ? `<p class="small" style="margin-top:10px"><b>${meta}</b></p>` : '')
-        + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : '')
+        + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : (ms.length ? `<p class="small muted">💪 ${U.esc(ms.join(', '))}</p>` : ''))
+        + (repl ? `<button class="btn primary block" style="margin-top:10px" data-replace>🔁 Sostituisci “${U.esc(repl.name)}” in questo allenamento</button>` : '')
+        + (ls && (repl || opts.addLive) ? `<button class="btn block" style="margin-top:8px" data-addlive>＋ Aggiungi all'allenamento in corso</button>` : '')
         + Guide.html(name)
-        + `<button class="btn block" style="margin-top:10px" data-hist>Storico e progressi</button>`,
+        + (alts.length ? `<h4 class="alt-title">Alternative per ${U.esc(ms.slice(0, 2).join(' e ').toLowerCase())}</h4>
+          <p class="tiny muted">Utili se la macchina è occupata o per variare. Per cambiare la scheda in modo stabile sentiti con il tuo istruttore.</p>
+          <div class="list">${alts.map((n) => exItemHTML(n, inPlan, true, 'data-alt')).join('')}</div>` : '')
+        + `<button class="btn block" style="margin-top:12px" data-hist>Storico e progressi</button>`,
     });
     U.$('[data-hist]', s.el).onclick = () => { s.close(); openExerciseHistory(name); };
+    U.$$('[data-alt]', s.el).forEach((b) => {
+      b.onclick = () => openPhoto(b.dataset.alt, null, { replaceEi: opts.ei != null ? opts.ei : opts.replaceEi, addLive: opts.addLive || opts.ei != null });
+    });
+    const rb = U.$('[data-replace]', s.el);
+    if (rb) rb.onclick = () => {
+      repl.name = name;
+      repl.target = { ...repl.target, name, notes: ms.join(', '), weight: null };
+      repl.sets.forEach((x) => { if (!x.done) { x.w = null; x.r = null; } });
+      Store.save(); U.closeAllSheets(); App.render(); U.toast(`Sostituito con ${name}`);
+    };
+    const ab = U.$('[data-addlive]', s.el);
+    if (ab) ab.onclick = () => { liveAdd(name, ms.join(', ')); U.closeAllSheets(); App.render(); U.toast(`${name} aggiunto`); };
+  }
+  function plannedNames() {
+    return new Set(Store.P().workouts.flatMap((w) => w.days.flatMap((d) => d.exercises.map((e) => U.normName(e.name)))));
+  }
+  function exItemHTML(n, inPlan, markNew, attr) {
+    const src = Store.photo(n);
+    const tag = inPlan.has(U.normName(n)) ? ' · nelle tue schede' : (markNew ? ' <span class="badge accent">nuovo</span>' : '');
+    return `<button class="list-item" ${attr}="${U.esc(n)}">${src ? `<img class="ex-thumb" src="${U.esc(src)}" alt="">` : '<span class="ex-thumb empty">🏋️</span>'}
+      <span class="grow"><b>${U.esc(n)}</b><br><span class="muted small">${U.esc(Guide.muscles(n).join(', '))}${tag}</span></span><span class="chev">›</span></button>`;
+  }
+  function liveAdd(name, notes) {
+    const ls = Store.P().liveSession; if (!ls) return;
+    ls.exercises.push({ id: U.uid(), name, target: Calc.normExercise({ name, sets: 3, reps: '10', rest: Store.db.settings.restDefault, notes: notes || undefined }), sets: [0, 1, 2].map(() => ({ w: null, r: null, done: false })) });
+    Store.save();
+  }
+  /* Libreria esercizi per gruppo muscolare */
+  function openLibrary(opts = {}) {
+    let group = opts.group || Guide.GROUPS[0];
+    const inPlan = plannedNames();
+    const s = U.openSheet({ title: opts.addLive ? 'Aggiungi esercizio' : 'Libreria esercizi', html: '' });
+    const paint = () => {
+      s.setBody(`<div class="chips">${Guide.GROUPS.map((g) => `<button class="chip ${g === group ? 'on' : ''}" data-g="${g}">${g}</button>`).join('')}</div>
+        <div class="list" style="margin-top:10px">${Guide.byGroup(group).map((n) => exItemHTML(n, inPlan, false, 'data-n')).join('')}</div>
+        ${opts.addLive ? '<button class="btn ghost block" style="margin-top:10px" data-custom>Scrivi un altro nome…</button>' : ''}`);
+      U.$$('[data-g]', s.el).forEach((b) => { b.onclick = () => { group = b.dataset.g; paint(); }; });
+      U.$$('[data-n]', s.el).forEach((b) => { b.onclick = () => openPhoto(b.dataset.n, null, { addLive: opts.addLive }); });
+      const c = U.$('[data-custom]', s.el);
+      if (c) c.onclick = async () => {
+        const name = await U.promptDialog('Aggiungi esercizio', { placeholder: 'Nome esercizio', ok: 'Aggiungi' });
+        if (!name) return;
+        liveAdd(name); U.closeAllSheets(); App.render();
+      };
+    };
+    paint();
   }
   function openDayPreview(wid, did) {
     const w = Store.P().workouts.find((x) => x.id === wid);
@@ -625,5 +683,5 @@ Views.workout = (() => {
     U.$('[data-go]', s.el).onclick = () => { s.close(); startSession(wid, did); };
   }
 
-  return { render, startSession, nextDay, sessionVolume, openExerciseHistory, openPhoto };
+  return { render, startSession, nextDay, sessionVolume, openExerciseHistory, openPhoto, openLibrary };
 })();

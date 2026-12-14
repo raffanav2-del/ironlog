@@ -321,3 +321,4 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 .guide ul.avoid li::marker { content: '✕  '; color: var(--danger, #ff6b6b); }
 .guide .btn { margin-top: 12px; text-decoration: none; }
 .ex-info { color: var(--accent, #b8f03c); font-size: .85em; opacity: .8; }
+.guide h4, .alt-title { margin: 16px 0 6px; font-size: 14px; }
