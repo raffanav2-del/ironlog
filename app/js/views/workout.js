@@ -404,7 +404,7 @@ Views.workout = (() => {
       const meta = [`${e.sets.length} × ${U.esc(t.reps || '?')}`, t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
       return `<div class="ex-card" data-ei="${ei}">
         <div class="ex-head">
-          <div class="row">${Store.photo(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(Store.photo(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)}${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
+          <div class="row">${Store.photo(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(Store.photo(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)} <span class="ex-info" title="Come si esegue">ⓘ</span>${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
             <button class="btn xs ghost" data-hist="${ei}">Storico</button></div>
           <div class="ex-meta">${meta}</div>
           ${t.notes ? `<div class="ex-note">📝 ${U.esc(t.notes)}</div>` : ''}
@@ -600,10 +600,11 @@ Views.workout = (() => {
     const meta = targetMeta(t);
     const s = U.openSheet({
       title: name,
-      html: (photoHTML(name) || `<div class="card empty"><div class="big">🖼️</div><p class="small muted">Nessuna foto per questo esercizio. Importa il pacchetto foto da ⚙️ → Foto esercizi.</p></div>`)
+      html: (photoHTML(name) || `<p class="small muted">🖼️ Nessuna foto per questo esercizio (⚙️ → Foto esercizi per importarle).</p>`)
         + (meta ? `<p class="small" style="margin-top:10px"><b>${meta}</b></p>` : '')
         + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : '')
-        + `<button class="btn block" style="margin-top:12px" data-hist>Storico e progressi</button>`,
+        + Guide.html(name)
+        + `<button class="btn block" style="margin-top:10px" data-hist>Storico e progressi</button>`,
     });
     U.$('[data-hist]', s.el).onclick = () => { s.close(); openExerciseHistory(name); };
   }

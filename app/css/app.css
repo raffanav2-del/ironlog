@@ -312,3 +312,12 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 .ex-title[data-photo] { cursor: pointer; }
 .photo-big { background: #fff; border-radius: 16px; padding: 12px; display: flex; justify-content: center; }
 .photo-big img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }
+
+/* Guida all'esecuzione */
+.guide { margin-top: 12px; }
+.guide h4 { margin: 14px 0 6px; font-size: 14px; }
+.guide ol, .guide ul { margin: 0 0 4px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
+.guide li { margin-bottom: 5px; }
+.guide ul.avoid li::marker { content: '✕  '; color: var(--danger, #ff6b6b); }
+.guide .btn { margin-top: 12px; text-decoration: none; }
+.ex-info { color: var(--accent, #b8f03c); font-size: .85em; opacity: .8; }
