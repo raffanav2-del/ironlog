@@ -89,8 +89,28 @@ const Store = (() => {
     });
   }
 
+  /* ---------- Foto esercizi ----------
+     Salvate a parte (chiave 'photos' in IndexedDB), non nel db: niente localStorage, niente backup.
+     Mappa { nome normalizzato: { name, src } } importata da un pacchetto JSON "ironlog.photos". */
+  let photos = {};
+  const photoKey = (name) => U.normName(name);
+  function photo(name) { const p = photos[photoKey(name)]; return p ? p.src : null; }
+  function photoCount() { return Object.keys(photos).length; }
+  async function importPhotos(text) {
+    let obj; try { obj = JSON.parse(text); } catch { throw new Error('File non valido'); }
+    if (!obj || obj.type !== 'ironlog.photos' || typeof obj.photos !== 'object') throw new Error('Non è un pacchetto foto di IronLog');
+    let n = 0;
+    Object.values(obj.photos).forEach((p) => {
+      if (p && p.name && typeof p.src === 'string' && p.src.startsWith('data:image/')) { photos[photoKey(p.name)] = { name: p.name, src: p.src }; n++; }
+    });
+    if (!(await idbSet('photos', photos))) throw new Error('Spazio non disponibile per le foto');
+    return n;
+  }
+  async function clearPhotos() { photos = {}; await idbSet('photos', photos); }
+
   async function load() {
     idb = await openIDB();
+    photos = (await idbGet('photos')) || {};
     let d = await idbGet(KEY);
     if (!d) {
       try { const raw = localStorage.getItem(LS_KEY); if (raw) d = JSON.parse(raw); } catch {}
@@ -204,6 +224,7 @@ const Store = (() => {
   return {
     load, save, flush, profile, P, createProfile, switchProfile, renameProfile, setProfileColor, deleteProfile,
     exportAll, exportProfile, importBackup, resetAll, COLORS,
+    photo, photoCount, importPhotos, clearPhotos,
     get db() { return db; },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     emptyProfileData,

@@ -157,7 +157,7 @@ Views.workout = (() => {
             <button class="btn sm" data-edit="${w.id}">Modifica</button></div>
           <div class="list" style="margin-top:10px">${w.days.map((d) => `
             <div class="list-item" style="padding:10px 12px">
-              <div class="grow"><b>${U.esc(d.name)}</b> ${d.id === nd.id && isActive ? '<span class="badge accent">Prossimo</span>' : ''}
+              <div class="grow" data-preview="${w.id}|${d.id}" style="cursor:pointer"><b>${U.esc(d.name)}</b> ${d.id === nd.id && isActive ? '<span class="badge accent">Prossimo</span>' : ''}
                 <div class="muted small ellipsis">${d.exercises.map((e) => U.esc(e.name)).join(' · ') || 'Nessun esercizio'}</div></div>
               <button class="btn sm ${d.id === nd.id && isActive ? 'primary' : ''}" data-start="${w.id}|${d.id}" ${d.exercises.length ? '' : 'disabled'}>Avvia</button>
             </div>`).join('')}</div>
@@ -184,6 +184,7 @@ Views.workout = (() => {
     on('[data-act="resume"]', () => App.go('workout', 'live'));
     on('[data-edit]', (b) => App.go('workout', 'edit', b.dataset.edit));
     on('[data-start]', (b) => { const [w, d] = b.dataset.start.split('|'); startSession(w, d); });
+    on('[data-preview]', (b) => { const [w, d] = b.dataset.preview.split('|'); openDayPreview(w, d); });
     on('[data-activate]', (b) => { P.activeWorkoutId = b.dataset.activate; Store.save(); renderList(el); });
     on('[data-act="import"]', () => openImport());
     on('[data-act="create"]', async () => {
@@ -395,7 +396,7 @@ Views.workout = (() => {
       const meta = [`${e.sets.length} × ${U.esc(t.reps || '?')}`, t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
       return `<div class="ex-card" data-ei="${ei}">
         <div class="ex-head">
-          <div class="row"><div class="ex-title grow">${U.esc(e.name)}${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
+          <div class="row">${Store.photo(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(Store.photo(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)}${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
             <button class="btn xs ghost" data-hist="${ei}">Storico</button></div>
           <div class="ex-meta">${meta}</div>
           ${t.notes ? `<div class="ex-note">📝 ${U.esc(t.notes)}</div>` : ''}
@@ -453,7 +454,7 @@ Views.workout = (() => {
       Store.save();
     };
     el.onclick = async (ev) => {
-      const t = ev.target.closest('button'); if (!t) return;
+      const t = ev.target.closest('button, [data-photo]'); if (!t) return;
       const card = t.closest('[data-ei]');
       const ei = card ? +card.dataset.ei : null;
       const ex = ei != null ? ls.exercises[ei] : null;
@@ -491,6 +492,8 @@ Views.workout = (() => {
         Timer.start((ex.target && ex.target.rest) || Store.db.settings.restDefault, `Recupero · ${ex.name}`);
       } else if (t.hasAttribute('data-hist')) {
         openExerciseHistory(ex.name);
+      } else if (t.hasAttribute('data-photo')) {
+        openPhoto(ex.name, ex.target);
       } else if (t.dataset.act === 'addex') {
         const name = await U.promptDialog('Aggiungi esercizio', { placeholder: 'Nome esercizio', ok: 'Aggiungi' });
         if (!name) return;
@@ -568,13 +571,50 @@ Views.workout = (() => {
     const hist = Calc.exerciseHistory(P, name, P.liveSession && P.liveSession.id);
     const s = U.openSheet({
       title: name,
-      html: hist.length ? `<table class="table"><thead><tr><th>Data</th><th>Serie</th><th class="r">1RM</th></tr></thead><tbody>
+      html: photoHTML(name) + (hist.length ? `<table class="table"><thead><tr><th>Data</th><th>Serie</th><th class="r">1RM</th></tr></thead><tbody>
         ${hist.slice(0, 12).map((h) => `<tr><td>${U.fmtDate(h.date, { day: 'numeric', month: 'short', year: '2-digit' })}</td><td class="small">${U.esc(Calc.summarizeSets(h.ex.sets))}</td><td class="r">${h.best ? U.fmt(h.best.e1rm, 1) : '–'}</td></tr>`).join('')}
-        </tbody></table><button class="btn block" style="margin-top:12px" data-chart>Apri grafico progressi</button>` : '<p class="muted">Nessuno storico per questo esercizio.</p>',
+        </tbody></table><button class="btn block" style="margin-top:12px" data-chart>Apri grafico progressi</button>` : '<p class="muted">Nessuno storico per questo esercizio.</p>'),
     });
     const b = U.$('[data-chart]', s.el);
     if (b) b.onclick = () => { s.close(); App.go('progress', 'exercise', name); };
   }
 
-  return { render, startSession, nextDay, sessionVolume, openExerciseHistory };
+  /* ---------- Foto degli esercizi ---------- */
+  function photoHTML(name) {
+    const src = Store.photo(name);
+    return src ? `<div class="photo-big"><img src="${U.esc(src)}" alt="${U.esc(name)}"></div>` : '';
+  }
+  function targetMeta(t) {
+    if (!t) return '';
+    return [t.sets ? `${t.sets} × ${U.esc(t.reps || '?')}` : '', t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
+  }
+  function openPhoto(name, t) {
+    const meta = targetMeta(t);
+    const s = U.openSheet({
+      title: name,
+      html: (photoHTML(name) || `<div class="card empty"><div class="big">🖼️</div><p class="small muted">Nessuna foto per questo esercizio. Importa il pacchetto foto da ⚙️ → Foto esercizi.</p></div>`)
+        + (meta ? `<p class="small" style="margin-top:10px"><b>${meta}</b></p>` : '')
+        + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : '')
+        + `<button class="btn block" style="margin-top:12px" data-hist>Storico e progressi</button>`,
+    });
+    U.$('[data-hist]', s.el).onclick = () => { s.close(); openExerciseHistory(name); };
+  }
+  function openDayPreview(wid, did) {
+    const w = Store.P().workouts.find((x) => x.id === wid);
+    const d = w && w.days.find((x) => x.id === did);
+    if (!d) return;
+    const s = U.openSheet({
+      title: `${d.name} · ${w.name}`,
+      html: `<div class="list">${d.exercises.map((e, i) => {
+        const src = Store.photo(e.name);
+        return `<button class="list-item" data-i="${i}">${src ? `<img class="ex-thumb" src="${U.esc(src)}" alt="">` : '<span class="ex-thumb empty">🏋️</span>'}
+          <span class="grow"><b>${U.esc(e.name)}</b><br><span class="muted small">${targetMeta(e)}</span></span><span class="chev">›</span></button>`;
+      }).join('')}</div>
+      <button class="btn primary block" style="margin-top:12px" data-go ${d.exercises.length ? '' : 'disabled'}>Avvia ${U.esc(d.name)}</button>`,
+    });
+    U.$$('[data-i]', s.el).forEach((b) => { b.onclick = () => openPhoto(d.exercises[+b.dataset.i].name, d.exercises[+b.dataset.i]); });
+    U.$('[data-go]', s.el).onclick = () => { s.close(); startSession(wid, did); };
+  }
+
+  return { render, startSession, nextDay, sessionVolume, openExerciseHistory, openPhoto };
 })();

@@ -305,3 +305,10 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 @media (min-width: 560px) {
   .view { padding-left: 18px; padding-right: 18px; }
 }
+
+/* ---------- Foto esercizi (illustrazioni su fondo bianco, angoli arrotondati) ---------- */
+.ex-thumb { width: 46px; height: 46px; flex: none; object-fit: contain; background: #fff; border-radius: 10px; padding: 3px; margin-right: 10px; cursor: pointer; }
+.ex-thumb.empty { display: inline-flex; align-items: center; justify-content: center; background: var(--card-2, #22262c); font-size: 20px; padding: 0; }
+.ex-title[data-photo] { cursor: pointer; }
+.photo-big { background: #fff; border-radius: 16px; padding: 12px; display: flex; justify-content: center; }
+.photo-big img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }

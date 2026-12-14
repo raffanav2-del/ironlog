@@ -141,6 +141,23 @@ Formato (vedi `esempi/scheda-esempio.json`):
 L'import è tollerante: accetta anche chiavi in italiano (`nome`, `serie`, `ripetizioni`, `recupero`, `peso`, `note`),
 recuperi come `"1'30\""`, `"90s"`, `"2 min"`, uno schema `"4x10"`, un array di schede o un singolo giorno.
 
+## Foto degli esercizi
+
+Toccando un esercizio (nel workout live, nell'anteprima di un giorno o nello storico) si apre la sua illustrazione.
+
+- Le illustrazioni sono ritagliate dagli screenshot dell'app della palestra con `strumenti/ritaglia_foto.py`
+  e salvate nel pacchetto **`Foto scheda/foto-esercizi-ironlog.json`**, che resta solo su Drive.
+  Sono disegni di terzi, quindi **non** vanno nel repository pubblico.
+- Sul telefono: **⚙️ → Foto esercizi → Importa pacchetto foto** e scegli il file da Drive. Le foto restano sul telefono
+  (in IndexedDB, separate dai dati) e non sono incluse nel backup.
+- Nuova scheda? Metti gli screenshot in `Foto scheda/<Nome scheda>/<N> Giorno/`, aggiungi la scheda a `schede/` e rigenera il pacchetto:
+
+  ```powershell
+  python strumenti\ritaglia_foto.py "Foto scheda" schede\schede-palestra.json "Foto scheda\foto-esercizi-ironlog.json" anteprime-foto
+  ```
+
+  Serve Pillow (`pip install pillow`). Gli esercizi sono abbinati per nome, nell'ordine degli screenshot.
+
 ## Backup
 
 Icona ⚙️ in alto a destra → **Esporta backup completo** (tutti i profili) o del solo profilo attivo; **Importa backup**

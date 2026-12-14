@@ -109,6 +109,13 @@ const App = (() => {
         <div class="row" style="margin-top:6px"><span class="grow small">Recupero predefinito (sec)</span><input class="input" style="width:90px" type="number" inputmode="numeric" data-set="restDefault" value="${st.restDefault}"></div>
       </div>
 
+      <h4 style="margin-top:18px">Foto esercizi</h4>
+      <div class="list">
+        <button class="list-item" data-act="photos"><span class="grow"><b>Importa pacchetto foto</b><br><span class="muted small">${Store.photoCount() ? `${Store.photoCount()} foto caricate · tocca un esercizio per vederla` : 'File foto-esercizi-ironlog.json (su Drive)'}</span></span><span class="chev">›</span></button>
+        ${Store.photoCount() ? '<button class="list-item" data-act="clearPhotos"><span class="grow"><b>Rimuovi le foto</b><br><span class="muted small">Le schede e lo storico restano</span></span></button>' : ''}
+      </div>
+      <p class="tiny muted" style="margin-top:6px">Le foto restano solo su questo telefono e non sono nel backup: per un nuovo telefono reimporta il pacchetto.</p>
+
       <h4 style="margin-top:18px">App</h4>
       <div class="list">
         <button class="list-item ${installEvt ? '' : 'hidden'}" data-act="install"><span class="grow"><b>Installa l’app</b><br><span class="muted small">Aggiungi IronLog alla schermata Home</span></span><span class="chev">›</span></button>
@@ -160,6 +167,18 @@ const App = (() => {
     });
     act('install', async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; s.close(); } });
     act('news', () => { s.close(); openNews(); });
+    act('photos', async () => {
+      const f = await U.pickFile();
+      if (!f) return;
+      try {
+        const n = await Store.importPhotos(f.text);
+        s.close(); render(); U.toast(`${n} foto importate ✓`);
+      } catch (e) { U.toast(e.message, 3500); }
+    });
+    act('clearPhotos', async () => {
+      if (!(await U.confirmDialog('Rimuovere tutte le foto degli esercizi da questo telefono?', { ok: 'Rimuovi', danger: true }))) return;
+      await Store.clearPhotos(); s.close(); render(); U.toast('Foto rimosse');
+    });
     act('reset', async () => {
       if (!(await U.confirmDialog('Tutti i profili, le schede, lo storico e i piani verranno eliminati da questo dispositivo. L’operazione non si può annullare. Esporta prima un backup!', { ok: 'Elimina tutto', danger: true }))) return;
       if (!(await U.confirmDialog('Confermi davvero? Non sarà possibile recuperare i dati.', { ok: 'Sì, elimina', danger: true }))) return;
