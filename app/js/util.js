@@ -126,6 +126,7 @@ const U = (() => {
 
   /* ---------- File ---------- */
   function download(filename, text, mime = 'application/json') {
+    if (Native.isApp) { Native.save(filename, text, mime); return; }
     const blob = new Blob([text], { type: mime });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -135,6 +136,7 @@ const U = (() => {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   async function shareOrDownload(filename, text, mime = 'application/json') {
+    if (Native.isApp) { Native.share(filename, text, mime); return 'shared'; }
     try {
       const file = new File([text], filename, { type: mime });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -161,6 +163,7 @@ const U = (() => {
     });
   }
   async function copyText(text) {
+    if (Native.isApp) return Native.copy(text);
     try { await navigator.clipboard.writeText(text); return true; }
     catch {
       const ta = document.createElement('textarea');

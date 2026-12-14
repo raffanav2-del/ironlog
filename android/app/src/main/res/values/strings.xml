@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IronLog</string>
-    <string name="launch_url">https://raffanav2-del.github.io/ironlog/</string>
-    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://raffanav2-del.github.io\" } }]</string>
 </resources>

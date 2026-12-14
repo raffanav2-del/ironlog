@@ -30,6 +30,13 @@ const Timer = (() => {
   function persist() {
     const ls = Store.P().liveSession;
     if (ls) { ls.timer = state ? { endAt: state.endAt, total: state.total, label: state.label } : null; Store.save(); }
+    syncNative();
+  }
+  function syncNative() {
+    if (!Native.isApp) return;
+    const st = Store.db.settings;
+    if (state && !state.finished) Native.timerSet(state.endAt, state.label, st.sound, st.vibrate);
+    else Native.timerCancel();
   }
   function start(sec, label = 'Recupero') {
     unlockAudio();
@@ -49,7 +56,7 @@ const Timer = (() => {
     const ls = Store.P().liveSession;
     state = null;
     if (ls && ls.timer && ls.timer.endAt > Date.now() - 5000) state = { ...ls.timer, finished: false };
-    loop(); paint();
+    syncNative(); loop(); paint();
   }
   function loop() {
     clearInterval(iv);
@@ -67,8 +74,8 @@ const Timer = (() => {
   function alarm() {
     const st = Store.db.settings;
     if (st.sound) beep();
-    if (st.vibrate && navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 600]);
-    if (st.notify && document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    if (st.vibrate) Native.vibrate([300, 120, 300, 120, 600]);
+    if (!Native.isApp && st.notify && document.hidden && 'Notification' in window && Notification.permission === 'granted') {
       const opts = { body: 'Recupero finito: prossima serie! 💪', icon: 'icons/icon-192.png', vibrate: [300, 120, 300], tag: 'rest' };
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then((r) => r.showNotification('IronLog', opts));
       else try { new Notification('IronLog', opts); } catch {}
@@ -109,6 +116,7 @@ Views.workout = (() => {
   let wakeLock = null;
 
   async function keepAwake(on) {
+    if (Native.isApp) { Native.keepAwake(on && Store.db.settings.wakeLock); return; }
     try {
       if (on && Store.db.settings.wakeLock && 'wakeLock' in navigator) {
         if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
@@ -247,7 +255,7 @@ Views.workout = (() => {
     };
     ta.addEventListener('input', U.debounce(check, 250));
     U.$('[data-file]', s.el).onclick = async () => { const f = await U.pickFile(); if (f) { ta.value = f.text; check(); } };
-    U.$('[data-paste]', s.el).onclick = async () => { try { ta.value = await navigator.clipboard.readText(); check(); } catch { U.toast('Incolla manualmente nel riquadro'); ta.focus(); } };
+    U.$('[data-paste]', s.el).onclick = async () => { if (Native.isApp) { ta.value = Native.paste(); check(); return; } try { ta.value = await navigator.clipboard.readText(); check(); } catch { U.toast('Incolla manualmente nel riquadro'); ta.focus(); } };
     U.$('[data-help]', s.el).onclick = () => { s.close(); openPromptHelp(); };
     /* Schede pubblicate insieme all'app (cartella schede/ del repository GitHub) */
     const loadRepo = async (file) => {
@@ -477,7 +485,7 @@ Views.workout = (() => {
             const remaining = ex.sets.filter((x) => !x.done).length;
             Timer.start(rest, remaining ? `Recupero · ${ex.name}` : `Recupero · prossimo esercizio`);
           }
-          if (navigator.vibrate) navigator.vibrate(30);
+          Native.vibrate(30);
         } else { s.done = false; row.classList.remove('done'); }
         Store.save(); updateCounts();
       } else if (t.hasAttribute('data-addset')) {

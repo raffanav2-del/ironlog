@@ -105,7 +105,7 @@ const App = (() => {
         <label class="check"><input type="checkbox" data-set="sound" ${st.sound ? 'checked' : ''}> Avviso sonoro a fine recupero</label>
         <label class="check"><input type="checkbox" data-set="vibrate" ${st.vibrate ? 'checked' : ''}> Vibrazione</label>
         <label class="check"><input type="checkbox" data-set="wakeLock" ${st.wakeLock ? 'checked' : ''}> Schermo sempre acceso durante l’allenamento</label>
-        <label class="check"><input type="checkbox" data-set="notify" ${st.notify ? 'checked' : ''}> Notifica se l’app è in background</label>
+        ${Native.isApp ? '<p class="tiny muted">A schermo spento o con l’app chiusa, a fine recupero arriva una notifica con suono e vibrazione.</p>' : `<label class="check"><input type="checkbox" data-set="notify" ${st.notify ? 'checked' : ''}> Notifica se l’app è in background</label>`}
         <div class="row" style="margin-top:6px"><span class="grow small">Recupero predefinito (sec)</span><input class="input" style="width:90px" type="number" inputmode="numeric" data-set="restDefault" value="${st.restDefault}"></div>
       </div>
 
@@ -192,10 +192,13 @@ const App = (() => {
   function openNews() {
     const s = U.openSheet({
       title: 'Novità e versioni',
-      html: `<p class="small muted">Versione in uso: <b>${U.esc(APP_VERSION)}</b>. L’app si aggiorna da sola alla riapertura; l’APK va reinstallato solo se lo indica la nota della versione.</p>
+      html: `<p class="small muted">Versione in uso: <b>${U.esc(APP_VERSION)}</b>. ${Native.isApp ? 'All’avvio l’app controlla se c’è una versione nuova e propone di installarla.' : 'L’app si aggiorna da sola alla riapertura.'}</p>
+        ${Native.isApp ? '<button class="btn primary block" style="margin-top:8px" data-upd>Cerca aggiornamenti</button>' : ''}
         <div id="relList" class="gap-s" style="margin-top:10px"><p class="small muted">Caricamento…</p></div>`,
     });
     const box = U.$('#relList', s.el);
+    const upd = U.$('[data-upd]', s.el);
+    if (upd) upd.onclick = () => { Native.checkUpdate(); U.toast('Controllo aggiornamenti…'); };
     fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
       .then((list) => {
@@ -207,7 +210,7 @@ const App = (() => {
             <div class="row"><b class="grow">${U.esc(r.name || r.tag_name)}</b>${i === 0 ? '<span class="badge accent">Ultima</span>' : ''}</div>
             <div class="tiny muted">${U.esc(r.tag_name)} · ${U.fmtDate(r.published_at, { day: 'numeric', month: 'long', year: 'numeric' })}</div>
             ${r.body ? `<p class="small" style="margin-top:6px">${U.esc(r.body.trim()).replace(/\r?\n/g, '<br>')}</p>` : ''}
-            ${apk ? `<a class="btn sm" style="margin-top:8px" href="${U.esc(apk.browser_download_url)}">⬇️ Scarica APK (${U.fmt(apk.size / 1024 / 1024, 1)} MB)</a>` : ''}
+            ${apk && !Native.isApp ? `<a class="btn sm" style="margin-top:8px" href="${U.esc(apk.browser_download_url)}">⬇️ Scarica APK (${U.fmt(apk.size / 1024 / 1024, 1)} MB)</a>` : ''}
           </div>`;
         }).join('');
       })
@@ -230,7 +233,18 @@ const App = (() => {
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
     if (window.Timer) Timer.syncFromProfile();
     render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    if (Native.isApp) {
+      /* Agganci chiamati dall'app Android: tasto Indietro, app in pausa/ripresa */
+      window.IronLogBack = () => {
+        const open = U.$$('.sheet-backdrop');
+        if (open.length) { const x = open[open.length - 1].querySelector('[data-close]'); if (x) x.click(); return true; }
+        if (route.tab !== 'home' || route.screen) { if (history.length > 1) history.back(); else go('home'); return true; }
+        Store.flush();
+        return false;
+      };
+      window.IronLogPause = () => { Store.flush(); };
+      window.IronLogResume = () => { if (window.Timer) Timer.paint(); };
+    } else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   }

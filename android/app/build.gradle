@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId 'io.github.raffanav2del.ironlog'
-        minSdk 21
+        minSdk 26
         targetSdk 34
         versionCode vCode
         versionName vName
@@ -44,5 +44,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
 }
