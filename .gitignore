@@ -9,3 +9,17 @@ Thumbs.db
 .DS_Store
 *.tmp
 app/_test.json
+
+# Chiave di firma dell'APK e APK compilati: restano solo su Drive
+firma-android/
+*.p12
+*.jks
+*.keystore
+APK/
+*.apk
+
+# Build Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
