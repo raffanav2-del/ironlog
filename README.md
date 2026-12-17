@@ -32,6 +32,8 @@ app/
   js/foods.js             database alimenti (valori /100 g) e gruppi di equivalenza
   js/nutrition.js         generatore piano, bilanciamento, sostituzioni, lista spesa
   js/charts.js            grafici SVG
+  js/anim.js              motore delle animazioni degli esercizi (manichino 3D disegnato in SVG)
+  js/anim-ex.js           le animazioni dei 73 esercizi della libreria
   js/views/*.js           schermate: home, allenamento, nutrizione, progressi, profilo
   js/app.js               router, cambio profilo, impostazioni/backup
 schede/                   le tue schede in formato JSON (pubblicate insieme all'app)
@@ -175,6 +177,17 @@ Toccando un esercizio (nel workout live, nell'anteprima di un giorno o nello sto
   [free-exercise-db](https://github.com/yuhonas/free-exercise-db), di **pubblico dominio** (Unlicense),
   ridimensionate a 480 px. L'abbinamento nome → file è in `FOTO` dentro `app/js/guide.js`.
   Se c'è una foto importata dal pacchetto, ha la precedenza.
+
+## Animazioni degli esercizi
+
+Ogni esercizio della libreria ha un'animazione in loop: un manichino 3D disegnato dal codice (nessun video o file esterno,
+funziona offline), con i muscoli al lavoro evidenziati e una frase per ogni fase del movimento. Si apre toccando l'esercizio,
+si mette in pausa toccandola e ha la modalità 🐢 Lento. Le foto restano disponibili sotto, in "📷 Foto dell'esercizio".
+
+- `app/js/anim.js` è il motore: scheletro con angoli delle articolazioni, cinematica inversa per mani e piedi
+  vincolati (barre, maniglie, pedane, pedali), telecamera di tre quarti e attrezzi semplificati.
+- `app/js/anim-ex.js` contiene gli esercizi: pose chiave, vincoli, attrezzi e la sequenza delle fasi con i testi.
+  Il nome deve essere uguale a quello in `app/js/guide.js`; i muscoli evidenziati vengono dalla guida.
 
 ## Backup
 
