@@ -322,3 +322,11 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 .guide .btn { margin-top: 12px; text-decoration: none; }
 .ex-info { color: var(--accent, #b8f03c); font-size: .85em; opacity: .8; }
 .guide h4, .alt-title { margin: 16px 0 6px; font-size: 14px; }
+
+/* Foto incluse: inizio e fine del movimento che si alternano */
+.photo-big.anim { display: grid; }
+.photo-big.anim img { grid-area: 1 / 1; margin: 0 auto; }
+.photo-big.anim img + img { animation: ex-frames 2.4s infinite; }
+@keyframes ex-frames { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+.photo-credit { margin: 6px 0 0; text-align: center; font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .photo-big.anim img + img { animation: none; opacity: 0; } }

@@ -341,11 +341,11 @@ const Guide = (() => {
       x: ['Aprire i gomiti.', 'Inarcare la schiena.'],
       q: 'estensioni tricipiti manubrio sopra la testa esecuzione',
     },
-    'Kickback al cavo': {
+    'Kickback con manubrio': {
       m: 'Tricipiti',
-      s: ['Cavo basso con maniglia, busto inclinato in avanti, braccio parallelo al pavimento e gomito vicino al fianco.', 'Distendi il braccio all\'indietro muovendo solo l\'avambraccio.', 'Stringi 1 secondo e torna lentamente; poi cambia braccio.'],
-      x: ['Muovere la spalla su e giù.'],
-      q: 'kickback tricipiti al cavo esecuzione',
+      s: ['Un ginocchio e una mano su una panca, schiena piatta; nell\'altra mano un manubrio, braccio parallelo al pavimento e gomito vicino al fianco.', 'Distendi il braccio all\'indietro muovendo solo l\'avambraccio.', 'Stringi 1 secondo e torna lentamente; poi cambia braccio.'],
+      x: ['Muovere la spalla su e giù.', 'Far oscillare il manubrio.'],
+      q: 'kickback tricipiti manubrio esecuzione',
     },
     'Squat con bilanciere': {
       m: 'Quadricipiti, Glutei',
@@ -500,6 +500,32 @@ const Guide = (() => {
   }
   function names() { return ALL.map((g) => g.name).sort((a, b) => a.localeCompare(b, 'it')); }
 
+  /* Foto incluse nell'app (inizio e fine del movimento) per gli esercizi della libreria.
+     Fonte: free-exercise-db (github.com/yuhonas/free-exercise-db), dominio pubblico (Unlicense). */
+  const FOTO = {
+    'Panca piana bilanciere': 'panca-piana-bilanciere', 'Distensioni panca piana 2 manubri': 'distensioni-panca-piana-manubri',
+    'Chest press machine': 'chest-press-machine', 'Croci panca piana 2 manubri': 'croci-panca-piana-manubri',
+    'Croci ai cavi alti': 'croci-cavi-alti', 'Piegamenti sulle braccia': 'piegamenti', 'Dip alle parallele': 'dip-parallele',
+    'Trazioni alla sbarra (anche assistite)': 'trazioni-sbarra', 'Lat machine presa inversa': 'lat-machine-presa-inversa',
+    'Rematore con bilanciere': 'rematore-bilanciere', 'Pullover al cavo alto': 'pullover-cavo-alto', 'Face pull': 'face-pull',
+    'Lento avanti seduto 2 manubri': 'lento-avanti-manubri', 'Alzate laterali al cavo': 'alzate-laterali-cavo',
+    'Alzate posteriori alla reverse peck deck': 'alzate-posteriori-reverse-peck-deck', 'Curl con bilanciere': 'curl-bilanciere',
+    'Curl a martello 2 manubri': 'curl-martello', 'Curl alla panca Scott': 'curl-panca-scott', 'Push down al cavo alto': 'push-down-cavo',
+    'Estensioni sopra la testa 1 manubrio': 'estensioni-sopra-testa-manubrio', 'Kickback con manubrio': 'kickback-manubrio',
+    'Squat con bilanciere': 'squat-bilanciere', 'Goblet squat': 'goblet-squat', 'Affondi camminati 2 manubri': 'affondi-manubri',
+    'Step up su panca 2 manubri': 'step-up-manubri', 'Stacco rumeno 2 manubri': 'stacco-rumeno-manubri', 'Hip thrust': 'hip-thrust',
+    'Abductor machine': 'abductor-machine', 'Calf in piedi alla macchina': 'calf-in-piedi-macchina', 'Crunch inverso': 'crunch-inverso',
+    'Dead bug': 'dead-bug', 'Ginocchia al petto alle parallele': 'ginocchia-petto-parallele', 'Plank laterale': 'plank-laterale',
+    'Cyclette': 'cyclette', 'Ellittica': 'ellittica', 'Vogatore': 'vogatore',
+  };
+  const fotoKey = {};
+  Object.entries(FOTO).forEach(([n, f]) => { fotoKey[U.normName(n)] = f; });
+  /** [inizio, fine] del movimento, oppure null */
+  function photos(name) {
+    const f = fotoKey[U.normName(name)];
+    return f ? [0, 1].map((i) => `img/esercizi/${f}-${i}.jpg`) : null;
+  }
+
   function videoURL(name) {
     const g = get(name);
     const q = (g && g.q) || `${name} esecuzione corretta`;
@@ -514,5 +540,5 @@ const Guide = (() => {
     </div>`;
   }
 
-  return { GROUPS, get, muscles, alternatives, byGroup, names, videoURL, html };
+  return { GROUPS, get, muscles, alternatives, byGroup, names, photos, videoURL, html };
 })();

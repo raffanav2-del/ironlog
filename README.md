@@ -170,6 +170,12 @@ Toccando un esercizio (nel workout live, nell'anteprima di un giorno o nello sto
 
   Serve Pillow (`pip install pillow`). Gli esercizi sono abbinati per nome, nell'ordine degli screenshot.
 
+- Gli esercizi della libreria che non sono nelle schede hanno foto **incluse nell'app** (`app/img/esercizi/`,
+  due fotogrammi, inizio e fine del movimento, che si alternano). Vengono da
+  [free-exercise-db](https://github.com/yuhonas/free-exercise-db), di **pubblico dominio** (Unlicense),
+  ridimensionate a 480 px. L'abbinamento nome → file è in `FOTO` dentro `app/js/guide.js`.
+  Se c'è una foto importata dal pacchetto, ha la precedenza.
+
 ## Backup
 
 Icona ⚙️ in alto a destra → **Esporta backup completo** (tutti i profili) o del solo profilo attivo; **Importa backup**

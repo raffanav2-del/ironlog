@@ -407,7 +407,7 @@ Views.workout = (() => {
       const meta = [`${e.sets.length} × ${U.esc(t.reps || '?')}`, t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
       return `<div class="ex-card" data-ei="${ei}">
         <div class="ex-head">
-          <div class="row">${Store.photo(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(Store.photo(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)} <span class="ex-info" title="Come si esegue">ⓘ</span>${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
+          <div class="row">${thumbSrc(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(thumbSrc(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)} <span class="ex-info" title="Come si esegue">ⓘ</span>${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
             <button class="btn xs ghost" data-hist="${ei}">Storico</button></div>
           <div class="ex-meta">${meta}</div>
           ${t.notes ? `<div class="ex-note">📝 ${U.esc(t.notes)}</div>` : ''}
@@ -588,9 +588,14 @@ Views.workout = (() => {
   }
 
   /* ---------- Foto degli esercizi ---------- */
+  /* Prima le foto importate dall'utente, poi quelle incluse nell'app (2 fotogrammi che si alternano) */
+  function thumbSrc(name) { return Store.photo(name) || (Guide.photos(name) || [])[0] || null; }
   function photoHTML(name) {
     const src = Store.photo(name);
-    return src ? `<div class="photo-big"><img src="${U.esc(src)}" alt="${U.esc(name)}"></div>` : '';
+    if (src) return `<div class="photo-big"><img src="${U.esc(src)}" alt="${U.esc(name)}"></div>`;
+    const f = Guide.photos(name);
+    return f ? `<div class="photo-big anim"><img src="${f[0]}" alt="${U.esc(name)}"><img src="${f[1]}" alt=""></div>
+      <p class="small muted photo-credit">Inizio e fine del movimento · foto free-exercise-db (pubblico dominio)</p>` : '';
   }
   function targetMeta(t) {
     if (!t) return '';
@@ -636,7 +641,7 @@ Views.workout = (() => {
     return new Set(Store.P().workouts.flatMap((w) => w.days.flatMap((d) => d.exercises.map((e) => U.normName(e.name)))));
   }
   function exItemHTML(n, inPlan, markNew, attr) {
-    const src = Store.photo(n);
+    const src = thumbSrc(n);
     const tag = inPlan.has(U.normName(n)) ? ' · nelle tue schede' : (markNew ? ' <span class="badge accent">nuovo</span>' : '');
     return `<button class="list-item" ${attr}="${U.esc(n)}">${src ? `<img class="ex-thumb" src="${U.esc(src)}" alt="">` : '<span class="ex-thumb empty">🏋️</span>'}
       <span class="grow"><b>${U.esc(n)}</b><br><span class="muted small">${U.esc(Guide.muscles(n).join(', '))}${tag}</span></span><span class="chev">›</span></button>`;
@@ -673,7 +678,7 @@ Views.workout = (() => {
     const s = U.openSheet({
       title: `${d.name} · ${w.name}`,
       html: `<div class="list">${d.exercises.map((e, i) => {
-        const src = Store.photo(e.name);
+        const src = thumbSrc(e.name);
         return `<button class="list-item" data-i="${i}">${src ? `<img class="ex-thumb" src="${U.esc(src)}" alt="">` : '<span class="ex-thumb empty">🏋️</span>'}
           <span class="grow"><b>${U.esc(e.name)}</b><br><span class="muted small">${targetMeta(e)}</span></span><span class="chev">›</span></button>`;
       }).join('')}</div>
