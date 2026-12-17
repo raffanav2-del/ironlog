@@ -3,7 +3,7 @@
 const VERSION = 'ironlog-v1';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/native.js', './js/util.js', './js/guide.js', './js/store.js', './js/calc.js', './js/foods.js', './js/nutrition.js', './js/charts.js',
+  './js/native.js', './js/util.js', './js/guide.js', './js/anim.js', './js/store.js', './js/calc.js', './js/foods.js', './js/nutrition.js', './js/charts.js',
   './js/views/profile.js', './js/views/workout.js', './js/views/nutrition.js', './js/views/progress.js', './js/views/home.js', './js/app.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];

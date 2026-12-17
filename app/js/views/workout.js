@@ -612,7 +612,9 @@ Views.workout = (() => {
     const repl = ls && opts.replaceEi != null ? ls.exercises[opts.replaceEi] : null;
     const s = U.openSheet({
       title: name,
-      html: (photoHTML(name) || `<p class="small muted">🖼️ Nessuna foto per questo esercizio (⚙️ → Foto esercizi per importarle).</p>`)
+      html: (Anim.has(name)
+        ? Anim.html(name) + (photoHTML(name) ? `<details class="photo-more"><summary>📷 Foto dell'esercizio</summary>${photoHTML(name)}</details>` : '')
+        : (photoHTML(name) || `<p class="small muted">🖼️ Nessuna foto per questo esercizio (⚙️ → Foto esercizi per importarle).</p>`))
         + (meta ? `<p class="small" style="margin-top:10px"><b>${meta}</b></p>` : '')
         + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : (ms.length ? `<p class="small muted">💪 ${U.esc(ms.join(', '))}</p>` : ''))
         + (repl ? `<button class="btn primary block" style="margin-top:10px" data-replace>🔁 Sostituisci “${U.esc(repl.name)}” in questo allenamento</button>` : '')
@@ -624,6 +626,7 @@ Views.workout = (() => {
         + `<button class="btn block" style="margin-top:12px" data-hist>Storico e progressi</button>`,
     });
     U.$('[data-hist]', s.el).onclick = () => { s.close(); openExerciseHistory(name); };
+    Anim.mount(s.el);
     U.$$('[data-alt]', s.el).forEach((b) => {
       b.onclick = () => openPhoto(b.dataset.alt, null, { replaceEi: opts.ei != null ? opts.ei : opts.replaceEi, addLive: opts.addLive || opts.ei != null });
     });

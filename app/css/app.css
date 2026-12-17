@@ -329,4 +329,11 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 .photo-big.anim img + img { animation: ex-frames 2.4s infinite; }
 @keyframes ex-frames { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
 .photo-credit { margin: 6px 0 0; text-align: center; font-size: 11px; }
-@media (prefers-reduced-motion: reduce) { .photo-big.anim img + img { animation: none; opacity: 0; } }
+
+/* Animazione dell'esercizio (manichino) */
+.anim { background: var(--card-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px 10px; }
+.anim svg { width: 100%; height: auto; display: block; max-height: 46vh; cursor: pointer; }
+.anim-bar { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.anim-label { flex: 1; color: var(--text-2); min-height: 2.6em; display: flex; align-items: center; }
+.photo-more { margin-top: 10px; }
+.photo-more summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-bottom: 8px; }
