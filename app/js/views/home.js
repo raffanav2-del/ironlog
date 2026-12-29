@@ -35,7 +35,7 @@ Views.home = (() => {
 
       ${ls ? `<div class="card accent"><h4>Allenamento in corso</h4><div class="row"><div class="grow"><b style="font-size:17px">${U.esc(ls.dayName)}</b><div class="muted small">${U.esc(ls.workoutName)}</div></div>
         <button class="btn primary" data-act="resume">Riprendi</button></div></div>`
-        : w && nd ? `<div class="card ${R.missing ? '' : 'accent'}"><h4>Prossimo allenamento</h4><div class="row"><div class="grow"><b style="font-size:17px">${U.esc(nd.name)}</b>
+        : w && nd ? `<div class="card ${R.missing ? '' : 'accent'}"><h4>Prossimo allenamento ${Help.q('next')}</h4><div class="row"><div class="grow"><b style="font-size:17px">${U.esc(nd.name)}</b>
           <div class="muted small">${U.esc(w.name)} · ${nd.exercises.length} esercizi</div></div>
           <button class="btn primary" data-act="start" ${nd.exercises.length ? '' : 'disabled'}>Avvia</button></div>
           <div class="muted small ellipsis" style="margin-top:8px">${nd.exercises.slice(0, 6).map((e) => U.esc(e.name)).join(' · ')}</div></div>`
@@ -47,14 +47,14 @@ Views.home = (() => {
           <div style="margin:4px auto 0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;
           ${trained.has(d) ? 'background:var(--accent);color:var(--accent-ink)' : d === today ? 'border:2px solid var(--accent);color:var(--text)' : 'background:var(--bg-2);color:var(--muted)'}">${trained.has(d) ? '✓' : new Date(d + 'T12:00').getDate()}</div></div>`).join('')}</div></div>
 
-      ${!R.missing ? `<div class="card"><div class="row between"><h4 style="margin:0">Nutrizione di oggi</h4><button class="btn xs ghost" data-go="nutrition">Piano →</button></div>
+      ${!R.missing ? `<div class="card"><div class="row between"><h4 style="margin:0">Nutrizione di oggi ${Help.q('macro')}</h4><button class="btn xs ghost" data-go="nutrition">Piano →</button></div>
         <div class="row" style="margin-top:8px;align-items:flex-end"><div class="hero-number" style="font-size:32px">${U.fmt(R.macros.kcal)}<small>kcal</small></div></div>
         <div style="margin-top:10px">${Charts.macroBar(R.macros.p, R.macros.c, R.macros.f)}</div>
         <div class="macro-legend"><span><span class="dot bg-prot"></span>P ${R.macros.p} g</span><span><span class="dot bg-carb"></span>C ${R.macros.c} g</span><span><span class="dot bg-fat"></span>G ${R.macros.f} g</span></div>
         ${pDay ? `<div class="divider"></div>${pDay.meals.map((m) => `<div class="kv"><span class="muted">${U.esc(m.name)}</span><span class="small ellipsis" style="max-width:62%;font-weight:500">${m.items.slice(0, 3).map((it) => { const f = Foods.get(it.food); return f ? U.esc(f.n.split(' (')[0]) : ''; }).join(', ')}</span></div>`).join('')}`
           : `<button class="btn sm block" style="margin-top:10px" data-go="nutrition">Genera il piano alimentare</button>`}</div>` : ''}
 
-      <div class="card"><div class="row between"><h4 style="margin:0">Peso</h4><button class="btn xs" data-act="weigh">+ Registra</button></div>
+      <div class="card"><div class="row between"><h4 style="margin:0">Peso ${Help.q('trend')}</h4><button class="btn xs" data-act="weigh">+ Registra</button></div>
         ${weights.length ? `<div class="row" style="margin-top:6px"><div class="hero-number" style="font-size:30px">${U.fmt(weights[weights.length - 1].weight, 1)}<small>kg</small></div>
           ${weights.length > 1 ? `<span class="badge" style="margin-left:8px">${(() => { const d = weights[weights.length - 1].weight - weights[0].weight; return `${d > 0 ? '+' : ''}${U.fmt(d, 1)} kg dall’inizio`; })()}</span>` : ''}</div>
           <div id="wChart" style="margin-top:8px"></div>` : '<p class="small muted" style="margin-top:6px">Registra il peso regolarmente (stesse condizioni, al mattino) per vedere l’andamento.</p>'}

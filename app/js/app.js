@@ -106,7 +106,7 @@ const App = (() => {
         <label class="check"><input type="checkbox" data-set="vibrate" ${st.vibrate ? 'checked' : ''}> Vibrazione</label>
         <label class="check"><input type="checkbox" data-set="wakeLock" ${st.wakeLock ? 'checked' : ''}> Schermo sempre acceso durante l’allenamento</label>
         ${Native.isApp ? '<p class="tiny muted">A schermo spento o con l’app chiusa, a fine recupero arriva una notifica con suono e vibrazione.</p>' : `<label class="check"><input type="checkbox" data-set="notify" ${st.notify ? 'checked' : ''}> Notifica se l’app è in background</label>`}
-        <div class="row" style="margin-top:6px"><span class="grow small">Recupero predefinito (sec)</span><input class="input" style="width:90px" type="number" inputmode="numeric" data-set="restDefault" value="${st.restDefault}"></div>
+        <div class="row" style="margin-top:6px"><span class="grow small">Recupero predefinito (sec) ${Help.q('rest')}</span><input class="input" style="width:90px" type="number" inputmode="numeric" data-set="restDefault" value="${st.restDefault}"></div>
       </div>
 
       <h4 style="margin-top:18px">Foto esercizi</h4>
@@ -118,6 +118,7 @@ const App = (() => {
 
       <h4 style="margin-top:18px">App</h4>
       <div class="list">
+        <button class="list-item" data-act="help"><span class="grow"><b>Tutte le legende</b><br><span class="muted small">Cosa significano sigle, numeri e colori</span></span><span class="chev">›</span></button>
         <button class="list-item ${installEvt ? '' : 'hidden'}" data-act="install"><span class="grow"><b>Installa l’app</b><br><span class="muted small">Aggiungi IronLog alla schermata Home</span></span><span class="chev">›</span></button>
         <button class="list-item" data-act="news"><span class="grow"><b>Novità e versioni</b><br><span class="muted small">Versione ${U.esc(APP_VERSION)} · APK da scaricare</span></span><span class="chev">›</span></button>
         <button class="list-item" data-act="reset"><span class="grow"><b style="color:var(--danger)">Cancella tutti i dati</b><br><span class="muted small">Elimina profili e storico da questo dispositivo</span></span></button>
@@ -166,6 +167,7 @@ const App = (() => {
       } catch (e) { U.toast(e.message, 3500); }
     });
     act('install', async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; s.close(); } });
+    act('help', () => { s.close(); Help.openAll(); });
     act('news', () => { s.close(); openNews(); });
     act('photos', async () => {
       const f = await U.pickFile();
@@ -223,6 +225,7 @@ const App = (() => {
     U.$$('#tabbar button').forEach((b) => b.onclick = () => go(b.dataset.tab));
     U.$('#profileChip').onclick = openProfiles;
     U.$('#settingsBtn').onclick = openSettings;
+    U.$('#helpBtn').onclick = () => Help.openScreen(route);
     const onNav = () => {
       const r = parseHash();
       if (r.tab === route.tab && r.screen === route.screen && r.id === route.id) return;

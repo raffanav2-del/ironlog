@@ -61,12 +61,12 @@ p { margin: 0 0 8px; }
   background: rgba(14, 16, 19, .92); backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255,255,255,.04);
 }
-.topbar-title { flex: 1; font-size: 17px; margin: 0; text-align: center; font-weight: 700; letter-spacing: -.01em; }
+.topbar-title { flex: 1 0 auto; font-size: 17px; margin: 0; text-align: center; font-weight: 700; letter-spacing: -.01em; }
 .profile-chip {
-  display: flex; align-items: center; gap: 8px; max-width: 42%;
+  display: flex; align-items: center; gap: 8px; max-width: 42%; flex: 0 1 auto; min-width: 58px;
   background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px 4px 4px;
 }
-.profile-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-name { min-width: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar {
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
   font-weight: 800; font-size: 13px; color: #111; background: var(--accent);
@@ -337,3 +337,21 @@ pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10p
 .anim-label { flex: 1; color: var(--text-2); min-height: 2.6em; display: flex; align-items: center; }
 .photo-more { margin-top: 10px; }
 .photo-more summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-bottom: 8px; }
+
+/* ----- Legende: "?" accanto alle voci e guida della schermata ----- */
+.q {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; padding: 0; margin: 0 0 0 2px; vertical-align: 1px;
+  border-radius: 50%; border: 1px solid rgba(184,240,60,.55); background: var(--accent-soft); color: var(--accent);
+  font-family: inherit; font-weight: 700; font-size: 11px; line-height: 1; letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.q::after { content: ''; position: absolute; inset: -11px -9px; } /* area di tocco più grande del cerchietto */
+.help-btn { color: var(--accent); font-weight: 800; font-size: 18px; }
+.help-tips { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.help-tips li + li { margin-top: 4px; }
+.help-item { border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+.help-item + .help-item { margin-top: 8px; }
+.help-item summary { padding: 11px 12px; font-weight: 650; font-size: 14.5px; cursor: pointer; }
+.help-item .help-text { padding: 0 12px 12px; }
+.help-text { font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.help-text p { margin: 0 0 8px; } .help-text ul { margin: 0 0 8px; padding-left: 18px; } .help-text li + li { margin-top: 3px; }
+.help-text > :last-child { margin-bottom: 0; } .help-text b { color: var(--text); }

@@ -32,6 +32,7 @@ app/
   js/foods.js             database alimenti (valori /100 g) e gruppi di equivalenza
   js/nutrition.js         generatore piano, bilanciamento, sostituzioni, lista spesa
   js/charts.js            grafici SVG
+  js/help.js              legende: il "?" in alto (guida della schermata) e i "?" accanto alle voci
   js/anim.js              motore delle animazioni degli esercizi (manichino 3D disegnato in SVG)
   js/anim-ex.js           le animazioni dei 73 esercizi della libreria
   js/views/*.js           schermate: home, allenamento, nutrizione, progressi, profilo

@@ -71,7 +71,7 @@ Views.nutrition = (() => {
         </div>`;
       }).join('')}</div>
       <div class="btn-row" style="margin-top:14px"><button class="btn" data-regen>Rigenera piano</button><button class="btn" data-act="shop">Lista spesa →</button></div>
-      <p class="tiny muted" style="margin-top:10px">Grammature a crudo/peso secco (pasta, riso, legumi secchi, carne, pesce). Tocca un alimento per modificarne i grammi o sostituirlo con un equivalente.</p>
+      <p class="tiny muted" style="margin-top:10px">Grammature a crudo/peso secco (pasta, riso, legumi secchi, carne, pesce). Tocca un alimento per modificarne i grammi o sostituirlo con un equivalente. ${Help.q('raw')}</p>
     `;
 
     U.$$('[data-day]', el).forEach((b) => b.onclick = () => { dayIdx = +b.dataset.day; renderPlan(el, P, R); });
@@ -104,7 +104,7 @@ Views.nutrition = (() => {
 
   function targetsCard(T, DM, dayName) {
     if (!DM) {
-      return `<div class="card accent" style="margin-bottom:12px"><h4>Il tuo obiettivo</h4><div class="hero-number">${U.fmt(T.kcal)}<small>kcal/giorno</small></div>
+      return `<div class="card accent" style="margin-bottom:12px"><h4>Il tuo obiettivo ${Help.q('kcal')}</h4><div class="hero-number">${U.fmt(T.kcal)}<small>kcal/giorno</small></div>
         <div style="margin-top:12px">${Charts.macroBar(T.p, T.c, T.f)}</div>
         <div class="macro-legend"><span><span class="dot bg-prot"></span>Proteine ${T.p} g</span><span><span class="dot bg-carb"></span>Carboidrati ${T.c} g</span><span><span class="dot bg-fat"></span>Grassi ${T.f} g</span></div></div>`;
     }
@@ -115,7 +115,7 @@ Views.nutrition = (() => {
         <span class="tiny ${d < 0.05 ? 'delta-ok' : d < 0.12 ? 'delta-warn' : 'delta-bad'}" style="width:42px;text-align:right">${(() => { const r = Math.round((pct - 1) * 100); return (r > 0 ? '+' : '') + r; })()}%</span></div>
         <div class="progress"><span style="width:${Math.min(100, pct * 100)}%;${cls ? `background:var(--${cls.replace('bg-', '')})` : ''}"></span></div></div>`;
     };
-    return `<div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">${U.esc(dayName)}</h3><span class="badge">${U.fmt(DM.k)} kcal</span></div>
+    return `<div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">${U.esc(dayName)} ${Help.q('target')}</h3><span class="badge">${U.fmt(DM.k)} kcal</span></div>
       <div class="macro-rows">${row('Calorie', '', DM.k, T.kcal, 'kcal')}${row('Proteine', 'bg-prot', DM.p, T.p)}${row('Carboidrati', 'bg-carb', DM.c, T.c)}${row('Grassi', 'bg-fat', DM.f, T.f)}</div></div>`;
   }
 
@@ -155,7 +155,7 @@ Views.nutrition = (() => {
     const fm = Foods.macrosFor(from, it.g);
     const s = U.openSheet({
       title: `Sostituisci ${from.n}`,
-      html: `<p class="small muted">${U.fmt(it.g)} g di ${U.esc(from.n)} = ${macroLine(fm)}. I grammi del sostituto sono ricalcolati per mantenere invariato il macro principale; gli altri alimenti del pasto vengono corretti per compensare.</p>
+      html: `<p class="small muted">${U.fmt(it.g)} g di ${U.esc(from.n)} = ${macroLine(fm)}. I grammi del sostituto sono ricalcolati per mantenere invariato il macro principale; gli altri alimenti del pasto vengono corretti per compensare. ${Help.q('equiv')}</p>
         <input class="input" placeholder="Cerca…" id="sSearch" style="margin:6px 0 10px">
         <div class="list" id="sList"></div>`,
     });
@@ -199,7 +199,7 @@ Views.nutrition = (() => {
         </div></div>
         ${res.adjustments.length ? `<p class="small" style="margin-top:8px">Compensazioni: ${res.adjustments.map((a) => `${U.esc(a.name)} ${a.from} → <b>${a.to} g</b>`).join(', ')}</p>` : ''}
         <div class="gap-s" style="margin-top:12px">
-          <label class="check"><input type="checkbox" id="cComp" ${compensate ? 'checked' : ''}> Compensa con gli altri alimenti del pasto</label>
+          <label class="check"><input type="checkbox" id="cComp" ${compensate ? 'checked' : ''}> <span class="grow">Compensa con gli altri alimenti del pasto</span> ${Help.q('equiv')}</label>
           ${others ? `<label class="check"><input type="checkbox" id="cAll" ${allDays ? 'checked' : ''}> Applica anche agli altri ${others} giorni (stesso pasto)</label>` : ''}
         </div>
         <button class="btn primary block" style="margin-top:14px" data-ok>Sostituisci</button>`;
@@ -247,7 +247,7 @@ Views.nutrition = (() => {
 
     el.innerHTML = `
       <div class="seg" style="margin-bottom:10px"><button class="${shopRange === 'week' ? 'on' : ''}" data-r="week">Settimana intera</button><button class="${shopRange === 'rest' ? 'on' : ''}" data-r="rest">Da oggi a domenica</button></div>
-      <div class="row between" style="margin-bottom:8px"><span class="small muted">${done}/${total} presi</span>
+      <div class="row between" style="margin-bottom:8px"><span class="small muted">${done}/${total} presi ${Help.q('shop')}</span>
         <div class="row"><button class="btn xs" data-act="share">Condividi</button><button class="btn xs ghost" data-act="clear">Azzera spunte</button></div></div>
       ${Object.entries(groups).map(([g, items]) => `<h4 style="margin:14px 2px 6px">${U.esc(g)}</h4><div class="card" style="padding:0">
         ${items.map((x) => `<label class="shop-item ${checked[key(x.food.id)] ? 'checked' : ''}"><input type="checkbox" class="check" style="width:22px;height:22px;accent-color:var(--accent)" data-id="${x.food.id}" ${checked[key(x.food.id)] ? 'checked' : ''}>
@@ -272,7 +272,7 @@ Views.nutrition = (() => {
   function renderFoods(el, P) {
     el.innerHTML = `
       <div class="row" style="margin-bottom:10px"><input class="input grow" id="fq" placeholder="Cerca alimento…"><button class="btn primary" data-act="add">+ Nuovo</button></div>
-      <p class="tiny muted" style="margin-bottom:8px">Valori per 100 g. Gli alimenti esclusi da dieta/allergie/preferenze non vengono usati nel piano.</p>
+      <p class="tiny muted" style="margin-bottom:8px">Valori per 100 g. Gli alimenti esclusi da dieta/allergie/preferenze non vengono usati nel piano. ${Help.q('excluded')}</p>
       <div id="fl"></div>`;
     const allowed = new Set(Foods.allowed(P.bio).map((f) => f.id));
     const paint = (q = '') => {

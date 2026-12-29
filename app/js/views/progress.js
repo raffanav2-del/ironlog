@@ -41,11 +41,11 @@ Views.progress = (() => {
     el.innerHTML = `
       <div class="scroller" style="margin-bottom:10px">${fields.map((f) => `<button class="chip ${f.key === F.key ? 'on' : ''}" data-m="${f.key}">${f.label}</button>`).join('')}</div>
       <div class="card">
-        <div class="row between"><div><h4>${F.label}</h4><div class="hero-number">${last ? U.fmt(last.y, 1) : '–'}<small>${F.unit}</small></div></div>
+        <div class="row between"><div><h4>${F.label} ${Help.q(F.key === 'bmi' ? 'bmi' : F.key === 'bf' ? 'bf' : F.key === 'weight' ? 'trend' : 'measure')}</h4><div class="hero-number">${last ? U.fmt(last.y, 1) : '–'}<small>${F.unit}</small></div></div>
           <button class="btn sm primary" data-act="add">+ Misura</button></div>
         <div class="stats" style="margin:12px 0">
           <div class="stat"><div class="label">Dall’inizio</div><div class="value" style="font-size:18px">${sign(delta(first, last))}<small>${F.unit}</small></div><div class="sub">${first ? U.fmtDate(first.x) : ''}</div></div>
-          <div class="stat"><div class="label">Ultimi 30 giorni</div><div class="value" style="font-size:18px">${sign(delta(base30, last))}<small>${F.unit}</small></div><div class="sub">${series.length} rilevazioni</div></div>
+          <div class="stat"><div class="label">Ultimi 30 gg ${Help.q('trend')}</div><div class="value" style="font-size:18px">${sign(delta(base30, last))}<small>${F.unit}</small></div><div class="sub">${series.length} rilevazioni</div></div>
         </div>
         <div id="chart"></div>
       </div>
@@ -74,10 +74,10 @@ Views.progress = (() => {
       <div class="stats three">
         <div class="stat"><div class="label">7 giorni</div><div class="value">${wk}<small>allen.</small></div></div>
         <div class="stat"><div class="label">30 giorni</div><div class="value">${mo.length}<small>allen.</small></div></div>
-        <div class="stat"><div class="label">Volume 30 gg</div><div class="value">${vol >= 10000 ? U.fmt(vol / 1000, 1) + '<small>t</small>' : U.fmt(vol) + '<small>kg</small>'}</div></div>
+        <div class="stat"><div class="label">Volume ${Help.q('volume')}</div><div class="value">${vol >= 10000 ? U.fmt(vol / 1000, 1) + '<small>t</small>' : U.fmt(vol) + '<small>kg</small>'}</div><div class="sub">30 giorni</div></div>
       </div>
       <button class="btn block sm" style="margin-top:10px" data-act="calc">🧮 Calcolatore massimale (1RM)</button>
-      <div class="section-title"><h3>Esercizi</h3><span class="muted small">${names.length}</span></div>
+      <div class="section-title"><h3>Esercizi ${Help.q('rm')}</h3><span class="muted small">${names.length}</span></div>
       ${names.length ? `<input class="input" id="exq" placeholder="Cerca esercizio…" style="margin-bottom:8px"><div class="list" id="exl"></div>` : '<p class="muted small">Completa un allenamento per vedere qui lo storico di ogni esercizio con il massimale stimato.</p>'}
     `;
     const paint = (q = '') => {
@@ -114,15 +114,15 @@ Views.progress = (() => {
       <div class="row" style="margin-bottom:10px"><button class="btn sm" data-back>‹ Esercizi</button></div>
       <h2>${U.esc(name)}</h2>
       <div class="stats three">
-        <div class="stat"><div class="label">1RM stimato</div><div class="value">${bestH ? U.fmt(bestH.best.e1rm, 1) : '–'}<small>kg</small></div><div class="sub">${bestH ? U.fmtDate(bestH.date, { day: 'numeric', month: 'short' }) : ''}</div></div>
-        <div class="stat"><div class="label">Miglior serie</div><div class="value" style="font-size:18px">${bestH ? `${U.fmt(bestH.best.w, 2)}×${bestH.best.r}` : '–'}</div><div class="sub">kg × rip</div></div>
+        <div class="stat"><div class="label">1RM ${Help.q('rm')}</div><div class="value">${bestH ? U.fmt(bestH.best.e1rm, 1) : '–'}<small>kg</small></div><div class="sub">${bestH ? U.fmtDate(bestH.date, { day: 'numeric', month: 'short' }) : ''}</div></div>
+        <div class="stat"><div class="label">Top ${Help.q('best')}</div><div class="value" style="font-size:18px">${bestH ? `${U.fmt(bestH.best.w, 2)}×${bestH.best.r}` : '–'}</div><div class="sub">miglior serie</div></div>
         <div class="stat"><div class="label">Carico max</div><div class="value">${maxW ? U.fmt(maxW, 2) : '–'}<small>kg</small></div><div class="sub">${hist.length} sedute</div></div>
       </div>
       <div class="card" style="margin-top:12px">
         <div class="chips" style="margin-bottom:10px">${Object.entries(metrics).map(([k, m]) => `<button class="chip ${k === exMetric ? 'on' : ''}" data-em="${k}">${m.label}</button>`).join('')}</div>
         <div id="chart"></div>
       </div>
-      ${bestH ? `<div class="card" style="margin-top:12px"><h4>Percentuali del massimale</h4>${pctTable(bestH.best.e1rm)}</div>` : ''}
+      ${bestH ? `<div class="card" style="margin-top:12px"><h4>Percentuali del massimale ${Help.q('pct')}</h4>${pctTable(bestH.best.e1rm)}</div>` : ''}
       <div class="section-title"><h3>Storico</h3></div>
       <div class="card" style="padding:6px 8px"><table class="table"><thead><tr><th>Data</th><th>Serie</th><th class="r">1RM</th></tr></thead><tbody>
         ${[...hist].reverse().map((h) => `<tr><td>${U.fmtDate(h.date, { day: 'numeric', month: 'short', year: '2-digit' })}</td><td class="small">${U.esc(Calc.summarizeSets(h.ex.sets))}</td><td class="r">${h.best ? U.fmt(h.best.e1rm, 1) : '–'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Nessun dato</td></tr>'}
@@ -151,7 +151,7 @@ Views.progress = (() => {
       const out = U.$('#cres', s.el);
       if (!w || !r) { out.innerHTML = '<p class="muted small">Inserisci peso e ripetizioni eseguite (idealmente ≤ 10).</p>'; return; }
       const rm = Calc.e1rm(w, r);
-      out.innerHTML = `<div class="card accent"><h4>Massimale stimato</h4><div class="hero-number">${U.fmt(rm, 1)}<small>kg</small></div></div><div class="card">${pctTable(rm)}</div>`;
+      out.innerHTML = `<div class="card accent"><h4>Massimale stimato ${Help.q('rm')}</h4><div class="hero-number">${U.fmt(rm, 1)}<small>kg</small></div></div><div class="card"><h4>Percentuali ${Help.q('pct')}</h4>${pctTable(rm)}</div>`;
     };
     U.$$('input', s.el).forEach((i) => i.addEventListener('input', paint));
     paint();

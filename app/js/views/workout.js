@@ -155,7 +155,7 @@ Views.workout = (() => {
         <div class="muted small">Iniziato alle ${new Date(ls.start).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</div></div>
         <button class="btn primary" data-act="resume">Riprendi</button></div></div>` : ''}
 
-      <div class="section-title"><h3>Le mie schede</h3></div>
+      <div class="section-title"><h3>Le mie schede ${Help.q('next')}</h3></div>
       ${workouts.length ? workouts.map((w) => {
         const nd = nextDay(P, w);
         const isActive = w.id === P.activeWorkoutId;
@@ -180,7 +180,7 @@ Views.workout = (() => {
       <button class="btn ghost block sm" style="margin-top:8px" data-act="prompt">📸 Come importare dagli screenshot</button>
       <button class="btn block" style="margin-top:8px" data-act="library">📖 Libreria esercizi e alternative</button>
 
-      <div class="section-title"><h3>Storico allenamenti</h3><button class="btn xs ghost" data-act="exercises">Esercizi →</button></div>
+      <div class="section-title"><h3>Storico allenamenti ${Help.q('volume')}</h3><button class="btn xs ghost" data-act="exercises">Esercizi →</button></div>
       ${sessions.length ? `<div class="list">${sessions.slice(0, 15).map((s) => {
         const sets = s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0);
         const vol = sessionVolume(s);
@@ -304,23 +304,23 @@ Views.workout = (() => {
       ${w.days.map((d, di) => `
         <div class="section-title"><h3 class="grow"><input class="input" style="height:38px;font-weight:700" data-day="${di}" value="${U.esc(d.name)}"></h3>
           <div class="row" style="margin-left:8px"><button class="icon-btn" data-dmove="${di}|-1" aria-label="Sposta su">↑</button><button class="icon-btn" data-dmove="${di}|1" aria-label="Sposta giù">↓</button><button class="icon-btn" data-ddel="${di}" aria-label="Elimina giorno" style="color:var(--danger)">✕</button></div></div>
-        ${d.exercises.map((e, ei) => `
+        ${d.exercises.map((e, ei) => { const first = ei === 0 && !w.days.slice(0, di).some((x) => x.exercises.length); return `
           <div class="ex-edit">
             <div class="row"><input class="input grow" data-ex="${di}|${ei}|name" list="exNames" value="${U.esc(e.name)}" placeholder="Esercizio">
               <button class="icon-btn" data-emove="${di}|${ei}|-1" aria-label="Su">↑</button><button class="icon-btn" data-emove="${di}|${ei}|1" aria-label="Giù">↓</button><button class="icon-btn" data-edel="${di}|${ei}" style="color:var(--danger)" aria-label="Elimina">✕</button></div>
             <div class="grid-3" style="margin-top:8px;grid-template-columns:repeat(4,1fr)">
-              <div class="field"><label>Serie</label><input class="input" type="number" inputmode="numeric" data-ex="${di}|${ei}|sets" value="${e.sets}"></div>
+              <div class="field"><label>Serie ${first ? Help.q('setsreps') : ''}</label><input class="input" type="number" inputmode="numeric" data-ex="${di}|${ei}|sets" value="${e.sets}"></div>
               <div class="field"><label>Rip.</label><input class="input" data-ex="${di}|${ei}|reps" value="${U.esc(e.reps)}"></div>
-              <div class="field"><label>Rec. (s)</label><input class="input" type="number" inputmode="numeric" data-ex="${di}|${ei}|rest" value="${e.rest ?? ''}"></div>
+              <div class="field"><label>Rec. s ${first ? Help.q('rest') : ''}</label><input class="input" type="number" inputmode="numeric" data-ex="${di}|${ei}|rest" value="${e.rest ?? ''}"></div>
               <div class="field"><label>Kg</label><input class="input" type="number" inputmode="decimal" step="0.5" data-ex="${di}|${ei}|weight" value="${e.weight ?? ''}"></div>
             </div>
             <div class="grid-3" style="margin-top:8px">
-              <div class="field"><label>Tempo</label><input class="input" data-ex="${di}|${ei}|tempo" value="${U.esc(e.tempo || '')}" placeholder="3-0-1"></div>
-              <div class="field"><label>RPE/RIR</label><input class="input" data-ex="${di}|${ei}|rpe" value="${U.esc(e.rpe || '')}" placeholder="RIR 2"></div>
-              <div class="field"><label>Superserie</label><input class="input" data-ex="${di}|${ei}|superset" value="${U.esc(e.superset || '')}" placeholder="A"></div>
+              <div class="field"><label>Tempo ${first ? Help.q('tempo') : ''}</label><input class="input" data-ex="${di}|${ei}|tempo" value="${U.esc(e.tempo || '')}" placeholder="3-0-1"></div>
+              <div class="field"><label>RPE/RIR ${first ? Help.q('rpe') : ''}</label><input class="input" data-ex="${di}|${ei}|rpe" value="${U.esc(e.rpe || '')}" placeholder="RIR 2"></div>
+              <div class="field"><label>Superserie ${first ? Help.q('superset') : ''}</label><input class="input" data-ex="${di}|${ei}|superset" value="${U.esc(e.superset || '')}" placeholder="A"></div>
             </div>
             <input class="input" style="margin-top:8px" data-ex="${di}|${ei}|notes" value="${U.esc(e.notes || '')}" placeholder="Note (tecnica, varianti…)">
-          </div>`).join('')}
+          </div>`; }).join('')}
         <button class="btn sm block" style="margin-top:8px" data-addex="${di}">+ Esercizio</button>
       `).join('')}
       <button class="btn block" style="margin-top:18px" data-act="addday">+ Aggiungi giorno</button>
@@ -407,14 +407,14 @@ Views.workout = (() => {
       const meta = [`${e.sets.length} × ${U.esc(t.reps || '?')}`, t.rest ? `Rec ${U.fmtRest(t.rest)}` : '', t.weight ? `${U.fmt(t.weight, 2)} kg` : '', t.tempo ? `Tempo ${U.esc(t.tempo)}` : '', t.rpe ? U.esc(t.rpe) : ''].filter(Boolean).join(' · ');
       return `<div class="ex-card" data-ei="${ei}">
         <div class="ex-head">
-          <div class="row">${thumbSrc(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(thumbSrc(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)} <span class="ex-info" title="Come si esegue">ⓘ</span>${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span>` : ''}</div>
+          <div class="row">${thumbSrc(e.name) ? `<img class="ex-thumb" data-photo="${ei}" src="${U.esc(thumbSrc(e.name))}" alt="">` : ''}<div class="ex-title grow" data-photo="${ei}">${U.esc(e.name)} <span class="ex-info" title="Come si esegue">ⓘ</span>${t.superset ? `<span class="superset-tag">SS ${U.esc(t.superset)}</span> ${Help.q('superset')}` : ''}</div>
             <button class="btn xs ghost" data-hist="${ei}">Storico</button></div>
-          <div class="ex-meta">${meta}</div>
+          <div class="ex-meta">${meta}${ei === 0 ? ' ' + Help.q('setsreps') : ''}</div>
           ${t.notes ? `<div class="ex-note">📝 ${U.esc(t.notes)}</div>` : ''}
           <div class="ex-prev">${last ? `↺ Ultima volta (${U.fmtDate(last.date, { day: 'numeric', month: 'short' })}): <b>${U.esc(Calc.summarizeSets(last.ex.sets))}</b>` : '<span class="muted">Prima volta con questo esercizio</span>'}
-            ${bestEver ? `<span class="grow right tiny muted">1RM ${U.fmt(bestEver, 1)}</span>` : ''}</div>
+            ${bestEver ? `<span class="grow right tiny muted" style="white-space:nowrap">1RM ${U.fmt(bestEver, 1)}${ei === 0 ? ' ' + Help.q('rm') : ''}</span>` : ''}</div>
         </div>
-        <table class="set-table"><thead><tr><th>#</th><th>Prec.</th><th>Kg</th><th>Rip</th><th></th></tr></thead><tbody>
+        <table class="set-table"><thead><tr><th>#</th><th>Prec. ${ei === 0 ? Help.q('prev') : ''}</th><th>Kg</th><th>Rip</th><th></th></tr></thead><tbody>
         ${e.sets.map((s, si) => {
           const p = prevSets[si] || prevSets[prevSets.length - 1];
           const phW = p && p.w != null ? p.w : (t.weight ?? '');
@@ -549,8 +549,8 @@ Views.workout = (() => {
       html: `<div class="stats three">
           <div class="stat"><div class="label">Durata</div><div class="value" style="font-size:19px">${U.fmtDur(new Date(session.end) - new Date(session.start))}</div></div>
           <div class="stat"><div class="label">Serie</div><div class="value" style="font-size:19px">${done}</div></div>
-          <div class="stat"><div class="label">Volume</div><div class="value" style="font-size:19px">${U.fmt(sessionVolume(session))}<small>kg</small></div></div></div>
-        ${prs.length ? `<h4 style="margin-top:16px">🏆 Nuovi record (1RM stimato)</h4><div class="list">${prs.map((p) => `<div class="list-item"><div class="grow"><b>${U.esc(p.name)}</b><div class="small muted">${U.fmt(p.set.w, 2)} kg × ${p.set.r} → ${U.fmt(p.set.e1rm, 1)} kg (prima ${U.fmt(p.prev, 1)})</div></div><span class="pr-tag">PR</span></div>`).join('')}</div>` : '<p class="muted small" style="margin-top:14px">Ottimo lavoro! Continua ad aumentare gradualmente carichi o ripetizioni.</p>'}`,
+          <div class="stat"><div class="label">Volume ${Help.q('volume')}</div><div class="value" style="font-size:19px">${U.fmt(sessionVolume(session))}<small>kg</small></div></div></div>
+        ${prs.length ? `<h4 style="margin-top:16px">🏆 Nuovi record (1RM stimato) ${Help.q('pr')}</h4><div class="list">${prs.map((p) => `<div class="list-item"><div class="grow"><b>${U.esc(p.name)}</b><div class="small muted">${U.fmt(p.set.w, 2)} kg × ${p.set.r} → ${U.fmt(p.set.e1rm, 1)} kg (prima ${U.fmt(p.prev, 1)})</div></div><span class="pr-tag">PR</span></div>`).join('')}</div>` : '<p class="muted small" style="margin-top:14px">Ottimo lavoro! Continua ad aumentare gradualmente carichi o ripetizioni.</p>'}`,
     });
   }
 
@@ -561,10 +561,10 @@ Views.workout = (() => {
     const sh = U.openSheet({
       title: s.dayName,
       html: `<p class="muted small">${U.esc(s.workoutName)} · ${U.fmtDate(s.start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${U.fmtDur(new Date(s.end) - new Date(s.start))}</p>
-        <table class="table"><thead><tr><th>Esercizio</th><th>Serie</th><th class="r">1RM</th></tr></thead><tbody>
+        <table class="table"><thead><tr><th>Esercizio</th><th>Serie</th><th class="r">1RM ${Help.q('rm')}</th></tr></thead><tbody>
         ${s.exercises.map((e) => { const b = Calc.bestSet(e.sets); return `<tr><td><b>${U.esc(e.name)}</b></td><td class="small">${U.esc(Calc.summarizeSets(e.sets))}</td><td class="r">${b ? U.fmt(b.e1rm, 1) : '–'}</td></tr>`; }).join('')}
         </tbody></table>
-        <p class="small" style="margin-top:10px">Volume totale: <b>${U.fmt(sessionVolume(s))} kg</b></p>
+        <p class="small" style="margin-top:10px">Volume totale: <b>${U.fmt(sessionVolume(s))} kg</b> ${Help.q('volume')}</p>
         <button class="btn danger block" style="margin-top:14px" data-del>Elimina allenamento</button>`,
     });
     U.$('[data-del]', sh.el).onclick = async () => {
@@ -616,7 +616,7 @@ Views.workout = (() => {
         ? Anim.html(name) + (photoHTML(name) ? `<details class="photo-more"><summary>📷 Foto dell'esercizio</summary>${photoHTML(name)}</details>` : '')
         : (photoHTML(name) || `<p class="small muted">🖼️ Nessuna foto per questo esercizio (⚙️ → Foto esercizi per importarle).</p>`))
         + (meta ? `<p class="small" style="margin-top:10px"><b>${meta}</b></p>` : '')
-        + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : (ms.length ? `<p class="small muted">💪 ${U.esc(ms.join(', '))}</p>` : ''))
+        + (t && t.notes ? `<p class="small muted">📝 ${U.esc(t.notes)}</p>` : (ms.length ? `<p class="small muted">💪 ${U.esc(ms.join(', '))} ${Anim.has(name) ? Help.q('muscles') : ''}</p>` : ''))
         + (repl ? `<button class="btn primary block" style="margin-top:10px" data-replace>🔁 Sostituisci “${U.esc(repl.name)}” in questo allenamento</button>` : '')
         + (ls && (repl || opts.addLive) ? `<button class="btn block" style="margin-top:8px" data-addlive>＋ Aggiungi all'allenamento in corso</button>` : '')
         + Guide.html(name)
